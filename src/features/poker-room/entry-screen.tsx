@@ -305,14 +305,6 @@ export default function EntryScreen({
                   onChange={(e) => setName(e.target.value)}
                 />
               </label>
-              <button
-                type="button"
-                className="outline wide learn-entry"
-                disabled={pending}
-                onClick={() => send('create', { guided: true, name })}
-              >
-                Aprender jogando
-              </button>
               <div className="seg" role="tablist" aria-label="O que você quer fazer?">
                 <button
                   role="tab"
@@ -357,26 +349,34 @@ export default function EntryScreen({
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.18 }}
                   >
-                    <div className="entry-presets">
-                      {TABLE_PRESETS.map((option) => (
-                        <button
-                          type="button"
-                          key={option.name}
-                          className={
-                            'outline seat-mini-btn' + (preset === option ? ' is-selected' : '')
-                          }
-                          aria-pressed={preset === option}
-                          onClick={() => {
-                            setStack(option.stack);
-                            setBb(option.bb);
-                            setSeconds(option.seconds);
-                            setBlindsMode('time');
-                            setBlindsEvery(option.blindsEvery);
-                          }}
-                        >
-                          {option.name}
-                        </button>
-                      ))}
+                    <div className="entry-presets-box">
+                      <div className="between">
+                        <span className="field-lbl">Ritmo da partida</span>
+                        <small className="entry-preset-note">
+                          {preset ? preset.duration : 'Personalizado'}
+                        </small>
+                      </div>
+                      <div className="entry-presets" role="group" aria-label="Ritmo da partida">
+                        {TABLE_PRESETS.map((option) => (
+                          <button
+                            type="button"
+                            key={option.name}
+                            className={
+                              'entry-preset-btn' + (preset === option ? ' is-selected' : '')
+                            }
+                            aria-pressed={preset === option}
+                            onClick={() => {
+                              setStack(option.stack);
+                              setBb(option.bb);
+                              setSeconds(option.seconds);
+                              setBlindsMode('time');
+                              setBlindsEvery(option.blindsEvery);
+                            }}
+                          >
+                            {option.name}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                     <div className="fields">
                       <label>
@@ -566,6 +566,17 @@ export default function EntryScreen({
                   {error}
                 </p>
               )}
+              <div className="entry-learn-footer">
+                <span>Primeira vez no Texas Hold’em?</span>
+                <button
+                  type="button"
+                  className="learn-entry-btn"
+                  disabled={pending}
+                  onClick={() => send('create', { guided: true, name })}
+                >
+                  Aprender jogando →
+                </button>
+              </div>
             </>
           )}
         </div>

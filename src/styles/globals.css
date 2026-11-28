@@ -4713,6 +4713,13 @@ main.profile-page {
   .landing .entry .seg {
     margin: clamp(6px, 1.3dvh, 14px) 0;
   }
+  .landing .entry .entry-presets-box {
+    margin: clamp(2px, 0.6dvh, 6px) 0 clamp(6px, 1.2dvh, 12px);
+  }
+  .landing .entry .entry-learn-footer {
+    margin-top: clamp(8px, 1.4dvh, 14px);
+    padding-top: clamp(8px, 1.2dvh, 12px);
+  }
   .landing .entry input,
   .landing .entry select {
     padding-block: clamp(6px, 1.2dvh, 11px);
@@ -4738,6 +4745,13 @@ main.profile-page {
   }
   .landing .entry .seg {
     margin: 4px 0;
+  }
+  .landing .entry .entry-presets-box {
+    margin: 2px 0 6px;
+  }
+  .landing .entry .entry-learn-footer {
+    margin-top: 6px;
+    padding-top: 6px;
   }
   .landing .entry input,
   .landing .entry select {
@@ -4954,4 +4968,85 @@ main.profile-page {
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
+}
+
+/* ==========================================================================
+   Hierarquia de botões e controles na tela inicial (Desktop + Responsivo)
+   ========================================================================== */
+.entry .seg {
+  display: flex;
+  flex-wrap: nowrap;
+}
+
+.entry .seg button {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 1px solid transparent;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.entry .seg button.on {
+  background: rgba(10, 100, 255, 0.24);
+  border-color: rgba(102, 161, 255, 0.45);
+  color: #f6f6f3;
+  font-weight: 600;
+}
+
+.entry .bot-count-pills button.on {
+  background: rgba(10, 100, 255, 0.24);
+  border-color: rgba(102, 161, 255, 0.55);
+  color: #f6f6f3;
+  box-shadow: none;
+}
+
+.entry .fields.bot-fields {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 0.85fr);
+}
+
+@media (max-width: 680px) {
+  .landing.has-leaderboard .panel.entry {
+    padding: 18px 16px;
+  }
+
+  .entry .seg button {
+    min-height: 38px;
+    padding: 0 6px;
+    font-size: 12.5px;
+  }
+
+  .tourney-toggle button,
+  .tourney-mini-seg button,
+  .tourney-pills button {
+    min-height: 32px;
+    padding: 4px 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .entry .fields {
+    gap: 8px;
+  }
+
+  .entry .fields select {
+    padding: 10px 26px 10px 10px;
+    background-position: right 9px center;
+    font-size: 13.5px;
+  }
+}
+
+@media (max-width: 420px) {
+  .entry .seg button {
+    padding: 0 5px;
+    font-size: 12px;
+  }
+
+  .entry-learn-footer {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .entry-learn-footer .learn-entry-btn {
+    width: 100%;
+  }
 }

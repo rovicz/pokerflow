@@ -3531,12 +3531,12 @@ main.profile-page {
    /ranking — Leaderboard do Clube (100dvh sem scroll externo + Pódio + Tabela Completa)
    ========================================================================== */
 main.ranking-page {
-  max-width: 1380px;
-  margin: 0 auto;
+  max-width: none;
+  margin: 0;
   width: 100%;
   flex: 1 1 auto;
   min-height: 0;
-  padding: 80px clamp(16px, 3vw, 40px) 18px;
+  padding: 72px clamp(14px, 2.6vw, 36px) clamp(18px, 2.2vw, 28px);
   display: flex;
   flex-direction: column;
 }
@@ -3558,6 +3558,17 @@ main.ranking-page {
     border-color 0.15s ease;
 }
 
+.rk-user-pill .avatar,
+.rk-pod-av .avatar,
+.rk-player-cell .avatar,
+.rk-me-hero .avatar,
+.hlb-row .avatar {
+  display: block;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: 0 0 auto;
+}
+
 .rk-user-pill:hover {
   background: rgba(255, 255, 255, 0.09);
   border-color: rgba(246, 246, 243, 0.26);
@@ -3567,27 +3578,31 @@ main.ranking-page {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
+  gap: 14px;
   margin-bottom: 14px;
   flex: 0 0 auto;
 }
 
+.rk-title-block {
+  min-width: 0;
+}
+
 .rk-title-block h1 {
   margin: 2px 0 2px;
-  font-size: clamp(24px, 2.4vw, 32px);
+  font-size: clamp(22px, 2.4vw, 32px);
   line-height: 1.08;
 }
 
 .rk-title-block p {
   margin: 0;
-  font-size: 13.5px;
+  font-size: clamp(12.5px, 1.1vw, 13.5px);
   color: rgba(246, 246, 243, 0.64);
 }
 
 .rk-tabs {
   display: inline-flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex: 0 0 auto;
   gap: 4px;
   padding: 4px;
   border-radius: var(--r);
@@ -3603,6 +3618,11 @@ main.ranking-page {
   color: rgba(246, 246, 243, 0.72);
   font-size: 12.5px;
   font-weight: 600;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   transition:
     background 0.15s ease,
     color 0.15s ease;
@@ -3633,6 +3653,11 @@ main.ranking-page {
   gap: 14px;
   min-width: 0;
   min-height: 0;
+}
+
+.rk-side {
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
 .rk-podium-card {
@@ -3695,7 +3720,8 @@ main.ranking-page {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 5px;
+  gap: 6px;
+  min-width: 0;
   min-height: 174px;
   justify-content: center;
 }
@@ -3775,14 +3801,28 @@ main.ranking-page {
 }
 
 .rk-pod-av {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
   padding: 3px;
   border-radius: 50%;
   border: 2px solid rgba(246, 246, 243, 0.14);
+  overflow: hidden;
 }
 
 .rk-pod-slot.is-p1 .rk-pod-av {
   border-color: rgba(251, 191, 36, 0.6);
   box-shadow: 0 0 22px rgba(251, 191, 36, 0.22);
+}
+
+.rk-pod-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .rk-pod-name {
@@ -3797,10 +3837,14 @@ main.ranking-page {
 .rk-pod-handle {
   font-size: 12px;
   color: rgba(246, 246, 243, 0.54);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rk-pod-score {
-  margin-top: 4px;
+  margin-top: 2px;
   display: inline-flex;
   align-items: baseline;
   gap: 5px;
@@ -3808,6 +3852,8 @@ main.ranking-page {
   border-radius: 99px;
   background: rgba(10, 100, 255, 0.2);
   border: 1px solid rgba(102, 161, 255, 0.36);
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .rk-pod-score b {
@@ -3825,6 +3871,10 @@ main.ranking-page {
   font-size: 11.5px;
   color: rgba(246, 246, 243, 0.5);
   font-variant-numeric: tabular-nums;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rk-search {
@@ -3850,12 +3900,17 @@ main.ranking-page {
 }
 
 .rk-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
   text-align: left;
   padding: 9px 10px;
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  white-space: nowrap;
   color: rgba(246, 246, 243, 0.48);
   border-bottom: 1px solid rgba(246, 246, 243, 0.09);
 }
@@ -3885,6 +3940,7 @@ main.ranking-page {
 .rk-table .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .rk-pos {
@@ -3928,23 +3984,31 @@ main.ranking-page {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
-.rk-player-cell div {
+.rk-player-cell > div {
   display: flex;
   flex-direction: column;
   line-height: 1.25;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .rk-name-row {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .rk-player-cell b {
   font-size: 13.5px;
   color: #f6f6f3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rk-you-tag {
@@ -3955,11 +4019,15 @@ main.ranking-page {
   border-radius: 99px;
   background: rgba(10, 100, 255, 0.25);
   color: #93c5fd;
+  flex: 0 0 auto;
 }
 
 .rk-player-cell small {
   font-size: 11.5px;
   color: rgba(246, 246, 243, 0.52);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rk-no-match {
@@ -4116,6 +4184,10 @@ main.ranking-page {
   color: #f6f6f3;
 }
 
+.rk-guest-cta {
+  flex: 1 1 auto;
+}
+
 .rk-guest-cta,
 .rk-empty-state {
   display: flex;
@@ -4152,13 +4224,14 @@ main.ranking-page {
   color: rgba(246, 246, 243, 0.56);
 }
 
-@media (max-width: 1040px), (max-height: 700px) {
+@media (max-width: 1040px), (max-height: 820px) {
   .ranking-shell {
     height: auto;
     min-height: 100dvh;
     overflow: visible;
   }
-  .rk-table-card {
+  .rk-table-card,
+  .rk-side {
     overflow: visible;
   }
 }
@@ -4167,6 +4240,36 @@ main.ranking-page {
   .profile-columns,
   .rk-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 721px) and (max-width: 1040px) {
+  .rk-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .rk-info-card .reset-home-link,
+  .rk-me-card .reset-home-link,
+  .rk-guest-cta .outline {
+    margin-top: auto;
+  }
+}
+
+@media (max-width: 960px) {
+  .rk-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .rk-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .rk-tabs button {
+    width: 100%;
+    min-height: 36px;
+    padding: 7px 8px;
   }
 }
 
@@ -4189,18 +4292,112 @@ main.ranking-page {
     grid-column: 1 / -1;
     justify-content: center;
   }
+  .rk-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rk-tabs button {
+    min-height: 38px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+  }
+  .rk-podium-card,
+  .rk-table-card,
+  .rk-me-card,
+  .rk-info-card {
+    padding: 14px;
+  }
   .rk-podium {
     grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .rk-pod-slot {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: center;
+    text-align: left;
+    gap: 10px;
+    min-height: 0;
+    padding: 12px;
+  }
+  .rk-pod-slot.is-p1 {
+    order: 1;
+    min-height: 0;
+    padding: 13px 12px;
+  }
+  .rk-pod-slot.is-p2 {
+    order: 2;
+  }
+  .rk-pod-slot.is-p3 {
+    order: 3;
   }
   .rk-pod-slot.is-vacant {
     display: none;
   }
-  .rk-pod-slot.is-p1 {
-    min-height: 0;
+  .rk-pod-slot .rk-medal {
+    position: static;
+    min-width: 30px;
+    text-align: center;
+    padding: 3px 6px;
+  }
+  .rk-pod-slot .rk-pod-av .avatar {
+    width: 42px;
+    height: 42px;
+  }
+  .rk-pod-slot.is-p1 .rk-pod-av .avatar {
+    width: 48px;
+    height: 48px;
+  }
+  .rk-pod-info {
+    align-items: flex-start;
+  }
+  .rk-pod-name {
+    font-size: 14px;
+  }
+  .rk-pod-score {
+    margin-top: 0;
+    padding: 4px 10px;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    line-height: 1.15;
+  }
+  .rk-pod-score b {
+    font-size: 14.5px;
+  }
+  .rk-pod-score span {
+    font-size: 10px;
+  }
+  .rk-search {
+    width: 100%;
+  }
+  .rk-table th,
+  .rk-table td {
+    padding: 9px 6px;
+  }
+  .rk-pos {
+    width: 40px;
+  }
+  .rk-user-pill {
+    padding: 3px;
   }
   .rk-user-pill span,
   .profile-signout {
     display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .profile-topbar {
+    gap: 8px;
+    padding: 0 12px;
+  }
+  .profile-topbar-left {
+    gap: 8px;
+  }
+  .profile-topbar .meta-pill {
+    padding: 3px 8px;
+    font-size: 11px;
+    white-space: nowrap;
   }
 }
 
@@ -4447,6 +4644,12 @@ main.ranking-page {
 
   .home-lb-widget {
     align-self: auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .hlb-seg {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

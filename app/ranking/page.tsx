@@ -67,6 +67,8 @@ export default function RankingPage() {
   }, [rows, query]);
 
   const myRate = data?.me ? winRateNum(data.me.entry.handsWon, data.me.entry.handsPlayed) : 0;
+  const tableColCount =
+    5 + (category !== 'matches_won' ? 1 : 0) + (category !== 'total_chips_won' ? 1 : 0);
 
   return (
     <div className="ranking-shell">
@@ -168,8 +170,10 @@ export default function RankingPage() {
                           <div className="rk-vacant-ring" aria-hidden="true">
                             ?
                           </div>
-                          <strong className="rk-pod-name">Vaga aberta</strong>
-                          <small className="rk-pod-handle">Convide amigos para o pódio</small>
+                          <div className="rk-pod-info">
+                            <strong className="rk-pod-name">Vaga aberta</strong>
+                            <small className="rk-pod-handle">Convide amigos para o pódio</small>
+                          </div>
                         </div>
                       );
                     }
@@ -187,15 +191,17 @@ export default function RankingPage() {
                             size={place === 1 ? 68 : 54}
                           />
                         </div>
-                        <strong className="rk-pod-name">{r.displayName}</strong>
-                        <small className="rk-pod-handle">@{r.username}</small>
+                        <div className="rk-pod-info">
+                          <strong className="rk-pod-name">{r.displayName}</strong>
+                          <small className="rk-pod-handle">@{r.username}</small>
+                          <span className="rk-pod-sub">
+                            {rate}% aprov. · {fmt(r.handsPlayed)} mãos
+                          </span>
+                        </div>
                         <div className="rk-pod-score">
                           <b>{fmt(categoryValue(r, category))}</b>
                           <span>{catMeta.unit}</span>
                         </div>
-                        <span className="rk-pod-sub">
-                          {rate}% aprov. · {fmt(r.handsPlayed)} mãos
-                        </span>
                       </div>
                     );
                   })}
@@ -239,7 +245,7 @@ export default function RankingPage() {
                     <tbody>
                       {rankedRows.length === 0 ? (
                         <tr>
-                          <td colSpan={6} className="rk-no-match">
+                          <td colSpan={tableColCount} className="rk-no-match">
                             Nenhum jogador encontrado para “{query}”.
                           </td>
                         </tr>

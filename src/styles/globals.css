@@ -469,18 +469,6 @@ main.in-landing > header {
   color: #fff;
   box-shadow: 0 4px 12px rgba(10, 100, 255, 0.35);
 }
-.lobby-seat .add-bot-btn {
-  min-height: 30px;
-  padding: 4px 10px;
-  font-size: 11.5px;
-  border-color: rgba(102, 161, 255, 0.35);
-  color: var(--brand-200);
-}
-.lobby-seat .add-bot-btn:hover:not(:disabled) {
-  background: rgba(10, 100, 255, 0.16);
-  border-color: var(--brand-400);
-  color: #fff;
-}
 
 .seg {
   @apply flex gap-[4px] p-[4px];
@@ -514,213 +502,6 @@ main.in-landing > header {
 }
 .resume button {
   @apply whitespace-nowrap;
-}
-
-/* ==========================================================================
-   Lobby 100% Responsivo à Viewport (mesmo padrão da Arena de Jogo)
-   ========================================================================== */
-main.in-lobby {
-  max-width: none;
-  @apply w-[100%] h-[100dvh] p-[0] flex flex-col;
-  overflow: hidden;
-  background: radial-gradient(ellipse 80% 55% at 50% 35%, #131826 0%, #0d0e13 70%, #090a0e 100%);
-}
-
-.lobby-arena {
-  flex: 1 1 auto;
-  @apply min-h-[0] w-[100%];
-  padding: clamp(12px, 2vw, 24px);
-  @apply grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
-  gap: clamp(12px, 1.8vw, 22px);
-}
-
-.lobby-card {
-  @apply flex flex-col min-h-[0];
-  padding: clamp(16px, 2vw, 26px);
-  gap: clamp(12px, 1.4vh, 20px);
-}
-
-.lobby-card-head {
-  @apply flex items-start justify-between gap-[14px];
-  flex: none;
-}
-
-.lobby-card-head h2 {
-  font-size: clamp(26px, 2.6vw, 38px);
-  line-height: 1.08;
-  @apply m-[4px_0_6px];
-}
-
-.lobby-card-head h3 {
-  font: 400 clamp(22px, 2vw, 30px) / 1.1 var(--serif);
-  @apply mt-[4px];
-}
-
-.lobby-card-head p {
-  font-size: clamp(13px, 1.05vw, 15px);
-}
-
-.room-code-box {
-  flex: none;
-  @apply text-right p-[8px_14px] rounded-[7px];
-  background: rgba(10, 100, 255, 0.1);
-  border: 1px solid rgba(102, 161, 255, 0.28);
-}
-.room-code-box small {
-  @apply block text-[11px];
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--brand-300);
-}
-.room-code-box b {
-  font-size: clamp(14px, 1.2vw, 17px);
-  @apply font-bold;
-  letter-spacing: 0.08em;
-  @apply text-poker-paper;
-}
-
-.lobby-grid {
-  flex: 1 1 auto;
-  @apply min-h-[0] grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: clamp(8px, 1.1vw, 14px);
-}
-
-.lobby-seat {
-  @apply flex flex-col items-center justify-center gap-[7px] text-center;
-  border: 1px solid var(--line);
-  @apply rounded-[7px];
-  padding: clamp(10px, 1.4vh, 18px) 10px;
-  background: rgba(14, 16, 22, 0.72);
-  transition:
-    border-color 0.2s ease,
-    background 0.2s ease;
-}
-
-.lobby-seat.is-self {
-  border-color: rgba(102, 161, 255, 0.52);
-  background: linear-gradient(180deg, rgba(18, 28, 52, 0.85) 0%, rgba(14, 17, 26, 0.9) 100%);
-  box-shadow:
-    0 8px 20px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-
-.lobby-seat b {
-  @apply flex items-center justify-center flex-wrap gap-[5px];
-  font-size: clamp(12.5px, 1vw, 14.5px);
-  @apply text-poker-paper max-w-[100%];
-}
-
-.lobby-seat small {
-  font-size: clamp(11px, 0.9vw, 12.5px);
-}
-
-.lobby-seat .avatar {
-  width: clamp(40px, 4.2vw, 56px);
-  height: clamp(40px, 4.2vw, 56px);
-  @apply rounded-[7px];
-}
-
-.lobby-seat .remove-player {
-  @apply min-h-[30px] p-[4px_10px] text-[11.5px];
-}
-
-.vacant {
-  border-style: dashed;
-  border-color: rgba(246, 246, 243, 0.14);
-  background: rgba(255, 255, 255, 0.015);
-  @apply text-poker-muted;
-}
-
-.lobby-seat .vacant-av {
-  @apply inline-flex items-center justify-center;
-  flex: none;
-  width: clamp(40px, 4.2vw, 56px);
-  height: clamp(40px, 4.2vw, 56px);
-  border: 1px dashed rgba(143, 184, 255, 0.34);
-  background: rgba(10, 100, 255, 0.1);
-  color: var(--brand-300);
-  @apply rounded-[7px];
-}
-
-.lobby-footer {
-  flex: none;
-  padding-top: clamp(10px, 1.2vh, 16px);
-  border-top: 1px solid var(--line);
-}
-.lobby-footer .between {
-  @apply gap-[12px];
-  @apply flex-wrap;
-}
-.lobby-footer .is-copied {
-  border-color: rgba(22, 163, 74, 0.65);
-  background: rgba(22, 163, 74, 0.18);
-  color: #bbf7d0;
-}
-.start-btn {
-  @apply min-w-[180px];
-  @apply font-semibold;
-}
-.waiting-host {
-  @apply text-[13.5px];
-  @apply text-poker-muted;
-}
-
-/* Coluna de Avatar */
-.my-preview {
-  flex: none;
-  @apply flex items-center gap-[14px] p-[12px_14px] rounded-[7px];
-  background: rgba(10, 100, 255, 0.09);
-  border: 1px solid rgba(102, 161, 255, 0.28);
-}
-.my-preview .avatar {
-  @apply w-[52px];
-  @apply h-[52px];
-  @apply rounded-[7px];
-}
-.my-preview b {
-  @apply block;
-  @apply text-[15px];
-  @apply text-poker-paper;
-}
-.my-preview small {
-  @apply block;
-  @apply text-[12.5px];
-}
-
-.lobby-avatar-card .seg {
-  flex: none;
-  @apply m-[0];
-}
-
-.choices {
-  flex: 1 1 auto;
-  @apply min-h-[0] grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: clamp(8px, 1vw, 12px);
-  align-content: center;
-}
-
-.choice {
-  padding: clamp(5px, 0.6vw, 8px);
-  background: rgba(14, 16, 22, 0.75);
-  @apply grid;
-  place-items: center;
-  @apply rounded-[7px] h-[100%] min-h-[0];
-}
-.choice.on {
-  @apply border-poker-brand;
-  box-shadow:
-    0 0 0 2px var(--brand-500),
-    0 0 18px rgba(10, 100, 255, 0.3);
-}
-.choice .avatar {
-  @apply w-[100%] h-[100%] max-w-[96px] max-h-[96px];
-  aspect-ratio: 1;
-  @apply object-cover rounded-[7px];
 }
 
 .error {
@@ -1656,22 +1437,6 @@ header.game-topbar {
   }
 }
 
-@media (max-width: 1024px), (max-height: 620px) {
-  main.in-lobby {
-    @apply h-[auto] min-h-[100dvh];
-    overflow-y: auto;
-  }
-  .lobby-arena {
-    grid-template-columns: 1fr;
-  }
-  .lobby-grid {
-    grid-template-rows: auto;
-  }
-  .choices {
-    grid-template-rows: auto;
-  }
-}
-
 @media (max-width: 860px) {
   .bet-panel {
     grid-template-columns: 1fr;
@@ -1712,29 +1477,6 @@ header.game-topbar {
   }
   .entry {
     @apply p-[20px];
-  }
-  .lobby-arena {
-    @apply p-[10px];
-    @apply gap-[10px];
-  }
-  .lobby-card {
-    @apply p-[14px];
-  }
-  .lobby-card-head {
-    @apply flex-col;
-  }
-  .room-code-box {
-    @apply text-left;
-    @apply w-[100%];
-  }
-  .lobby-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .choices {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .start-btn {
-    @apply w-[100%];
   }
 
   header.game-topbar {
@@ -2136,28 +1878,6 @@ header.game-topbar {
   font-size: 11.5px;
   color: rgba(246, 246, 243, 0.72);
   white-space: nowrap;
-}
-
-.lobby-seat-actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 4px;
-}
-
-.lobby-seat-actions .remove-player,
-.lobby-seat-actions .seat-mini-btn {
-  margin-top: 0;
-  padding: 3px 8px;
-  font-size: 11px;
-}
-
-.seat-mini-btn.is-muted {
-  border-color: rgba(239, 68, 68, 0.45);
-  color: #fca5a5;
-  background: rgba(239, 68, 68, 0.12);
 }
 
 @media (max-width: 680px) {
@@ -2849,76 +2569,6 @@ header.game-topbar {
 
 .tourney-preview b {
   color: rgba(246, 246, 243, 0.9);
-  font-weight: 600;
-}
-
-.lobby-blinds-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 9px 12px;
-  margin-bottom: 12px;
-  border-radius: var(--r);
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(246, 246, 243, 0.1);
-}
-
-.lbb-info {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  min-width: 0;
-}
-
-.lbb-badge {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  padding: 2px 7px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(246, 246, 243, 0.78);
-}
-
-.lbb-badge.is-tourney {
-  background: rgba(245, 158, 11, 0.2);
-  border: 1px solid rgba(245, 158, 11, 0.42);
-  color: #fde68a;
-}
-
-.lbb-text {
-  font-size: 12px;
-  color: rgba(246, 246, 243, 0.75);
-  font-variant-numeric: tabular-nums;
-}
-
-.lbb-text b {
-  color: #f6f6f3;
-}
-
-.lbb-controls {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-.lbb-controls .seat-mini-btn.is-selected {
-  background: rgba(10, 100, 255, 0.26);
-  border-color: rgba(102, 161, 255, 0.55);
-  color: #f6f6f3;
-}
-
-.lbb-select {
-  padding: 3px 8px;
-  border-radius: 7px;
-  border: 1px solid rgba(246, 246, 243, 0.16);
-  background: rgba(14, 16, 22, 0.9);
-  color: #f6f6f3;
-  font-size: 11px;
   font-weight: 600;
 }
 
@@ -4673,11 +4323,7 @@ main.ranking-page {
   padding-inline: 14px;
   font-size: 13px;
 }
-.seat-mini-btn,
-.lobby-seat .remove-player,
-.lobby-seat .add-bot-btn,
-.lobby-seat-actions .remove-player,
-.lobby-seat-actions .seat-mini-btn {
+.seat-mini-btn {
   min-height: var(--h-xs);
   padding: 0 10px;
   font-size: 12px;
@@ -4687,7 +4333,6 @@ main.ranking-page {
   justify-content: center;
 }
 .primary.wide,
-.start-btn,
 .reset-home-link {
   min-height: var(--h-lg);
 }
@@ -4703,41 +4348,6 @@ main.ranking-page {
   min-height: var(--h-md);
   padding: 0 12px;
   font-size: 13px;
-}
-.lbb-controls {
-  padding: 3px;
-  gap: 3px;
-  flex-wrap: nowrap;
-  background: var(--bg-dark);
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-}
-.lbb-controls .seat-mini-btn {
-  min-height: var(--h-md);
-  padding: 0 12px;
-  font-size: 13px;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-}
-.lbb-controls .seat-mini-btn.is-selected {
-  background: var(--brand-500);
-  color: #fff;
-}
-.lbb-controls .seat-mini-btn:hover:not(:disabled):not(.is-selected) {
-  background: var(--surface-2);
-}
-
-/* Avatares da sala de espera: tiles quadrados, sem esticar até o fim do cartão */
-.choices {
-  grid-template-rows: none;
-  grid-auto-rows: auto;
-  align-content: start;
-}
-.choice {
-  height: auto;
-  aspect-ratio: 1;
-  align-self: start;
 }
 
 /* Botão "Ficar ausente": ação secundária discreta, não compete com as jogadas */
@@ -4970,150 +4580,6 @@ main.profile-page {
   }
 }
 
-/* ==========================================================================
-   Lobby v2: ritmo de espaçamento em múltiplos de 4/8 (8 · 12 · 16 · 24)
-   Esquerda = quem está na mesa (lista de linhas); direita = seu avatar (grade quadrada).
-   ========================================================================== */
-.lobby-arena {
-  --sp-2: 12px;
-  --sp-3: 16px;
-  --sp-4: 24px;
-  padding: var(--sp-4);
-  gap: var(--sp-4);
-}
-@media (max-height: 760px) {
-  .lobby-arena {
-    --sp-3: 12px;
-    --sp-4: 16px;
-  }
-}
-@media (min-width: 1025px) {
-  .lobby-arena {
-    grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
-  }
-}
-.lobby-card {
-  padding: var(--sp-4);
-  gap: var(--sp-3);
-}
-.lobby-card-head {
-  align-items: center;
-}
-.lobby-card-head h2,
-.lobby-card-head h3 {
-  margin: 2px 0 4px;
-}
-.lobby-blinds-bar {
-  margin: 0;
-  padding: var(--sp-2) var(--sp-3);
-}
-
-/* Assentos: uma linha por jogador (avatar | nome e fichas | ações), duas colunas */
-.lobby-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  /* as quatro linhas dividem a altura disponível por igual; o avatar e o texto crescem junto (dvh) */
-  grid-template-rows: repeat(4, minmax(clamp(52px, 9dvh, 72px), 1fr));
-  gap: var(--sp-2);
-  align-content: stretch;
-}
-.lobby-seat {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    'av name act'
-    'av sub act';
-  align-items: center;
-  column-gap: var(--sp-2);
-  row-gap: 2px;
-  text-align: left;
-  padding: 0 var(--sp-2);
-}
-.lobby-seat > .avatar,
-.lobby-seat > .vacant-av {
-  grid-area: av;
-  width: clamp(36px, 5.8dvh, 64px);
-  height: clamp(36px, 5.8dvh, 64px);
-}
-.lobby-seat > b {
-  grid-area: name;
-  align-self: end;
-  justify-content: flex-start;
-  font-size: clamp(14px, 1.9dvh, 16px);
-  line-height: 1.25;
-}
-.lobby-seat > small {
-  grid-area: sub;
-  align-self: start;
-  font-size: 12px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.lobby-seat > .lobby-seat-actions,
-.lobby-seat > .add-bot-btn {
-  grid-area: act;
-  justify-self: end;
-  margin: 0;
-  flex-wrap: nowrap;
-}
-.lobby-seat .add-bot-btn {
-  white-space: nowrap;
-}
-.lobby-seat .seat-icon-btn,
-.lobby-seat-actions .seat-icon-btn {
-  width: var(--h-xs);
-  min-width: var(--h-xs);
-  padding: 0;
-}
-.seat-icon-btn svg {
-  flex: none;
-}
-.lobby-footer {
-  margin-top: auto;
-  padding-top: var(--sp-3);
-}
-.lobby-footer .outline,
-.lobby-footer .start-btn {
-  min-height: var(--h-lg);
-}
-
-/* Coluna do avatar: cabeçalho, prévia, estilos e grade quadrada de 4 × 3 */
-.lobby-avatar-card {
-  gap: var(--sp-3);
-}
-.my-preview {
-  padding: var(--sp-2) var(--sp-3);
-}
-.lobby-avatar-card .seg {
-  margin: 0;
-}
-.lobby-avatar-card .seg button {
-  padding-inline: 8px;
-  font-size: 12.5px;
-}
-.choices {
-  flex: 0 0 auto;
-  gap: var(--sp-2);
-}
-.choice {
-  padding: 6px;
-}
-.choice .avatar {
-  max-width: none;
-  max-height: none;
-}
-@media (max-height: 760px) {
-  .choice:nth-child(n + 9) {
-    display: none;
-  }
-}
-@media (max-width: 680px) {
-  .lobby-grid {
-    grid-template-columns: minmax(0, 1fr);
-    grid-auto-rows: 56px;
-  }
-}
-
 /* A classe .outline do projeto colide com o utilitário .outline do Tailwind (outline: 1px solid), que desenhava um
    contorno branco extra em todo botão secundário. Só o anel de foco do teclado deve aparecer. */
 .outline:not(:focus-visible) {
@@ -5149,28 +4615,85 @@ main.profile-page {
   }
 }
 
-/* Faixa de blinds: informação à esquerda (cresce e quebra), controles à direita sem espremer os botões */
-.lobby-blinds-bar .lbb-info {
-  flex: 1 1 260px;
+/* ==========================================================================
+   Hierarquia de botões e controles na tela inicial (Desktop + Responsivo)
+   ========================================================================== */
+.entry .seg {
+  display: flex;
+  flex-wrap: nowrap;
 }
-.lobby-blinds-bar .lbb-controls {
-  flex: none;
-  align-items: center;
+
+.entry .seg button {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 1px solid transparent;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.lbb-controls .seat-mini-btn {
-  white-space: nowrap;
+
+.entry .seg button.on {
+  background: rgba(10, 100, 255, 0.24);
+  border-color: rgba(102, 161, 255, 0.45);
+  color: #f6f6f3;
+  font-weight: 600;
 }
-/* "A cada N mãos/min": campo no mesmo molde dos botões do segmentado (altura 36, mesmo raio e contorno) */
-.lbb-controls .lbb-select {
-  min-height: var(--h-md);
-  padding: 0 32px 0 12px;
-  margin-left: 6px;
-  border: 1px solid var(--bd-soft);
-  border-radius: var(--r);
-  background-color: var(--surface-2);
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
+
+.entry .bot-count-pills button.on {
+  background: rgba(10, 100, 255, 0.24);
+  border-color: rgba(102, 161, 255, 0.55);
+  color: #f6f6f3;
+  box-shadow: none;
+}
+
+.entry .fields.bot-fields {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 0.85fr);
+}
+
+@media (max-width: 680px) {
+  .landing.has-leaderboard .panel.entry {
+    padding: 18px 16px;
+  }
+
+  .entry .seg button {
+    min-height: 38px;
+    padding: 0 6px;
+    font-size: 12.5px;
+  }
+
+  .tourney-toggle button,
+  .tourney-mini-seg button,
+  .tourney-pills button {
+    min-height: 32px;
+    padding: 4px 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .entry .fields {
+    gap: 8px;
+  }
+
+  .entry .fields select {
+    padding: 10px 26px 10px 10px;
+    background-position: right 9px center;
+    font-size: 13.5px;
+  }
+}
+
+@media (max-width: 420px) {
+  .entry .seg button {
+    padding: 0 5px;
+    font-size: 12px;
+  }
+
+  .entry-learn-footer {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .entry-learn-footer .learn-entry-btn {
+    width: 100%;
+  }
 }
 
 /* ==========================================================================

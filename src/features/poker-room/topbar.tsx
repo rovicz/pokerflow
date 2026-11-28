@@ -116,7 +116,7 @@ export default function Topbar({
                 <span className="meta-pill accent">Mão {s.hand}</span>
               ) : (
                 <>
-                  <span className="meta-pill accent">Lobby</span>
+                  <span className="meta-pill accent lobby-phase-pill">Lobby</span>
                   <span className="meta-pill hide-xs">
                     Sala <b>{code}</b>
                   </span>

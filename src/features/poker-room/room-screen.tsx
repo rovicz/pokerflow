@@ -1,5 +1,6 @@
 'use client';
 import './room-extras.css';
+import './game-screen.css';
 import { useEffect, useRef, useState } from 'react';
 import type { LeaderboardRow } from '../../poker/leaderboard.ts';
 import type { PublicState } from '../../poker/game-types.ts';
@@ -43,6 +44,7 @@ export default function Page({
   const celebration = useRef<HTMLDialogElement>(null);
   const leaveDialog = useRef<HTMLDialogElement>(null);
   const authDialog = useRef<HTMLDialogElement>(null);
+  const historyToggleRef = useRef<(() => void) | null>(null);
   const celebrated = useRef('');
 
   useEffect(() => {
@@ -165,6 +167,8 @@ export default function Page({
         onInvite={invite}
         onExit={handleExit}
         onOpenAuth={openAuth}
+        onOpenHistory={inGame ? () => historyToggleRef.current?.() : undefined}
+        historyCount={s?.history?.length ?? 0}
       />
       <AuthModal dialogRef={authDialog} initialView={authView} />
       {conn === 'offline' && (
@@ -270,6 +274,7 @@ export default function Page({
           mutedUids={mutedUids}
           onTogglePlayerMute={togglePlayerMute}
           onLeave={leave}
+          historyToggleRef={historyToggleRef}
         />
       ) : null}
     </main>

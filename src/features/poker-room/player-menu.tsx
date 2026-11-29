@@ -13,6 +13,7 @@ type Props = {
   onVoteKick?: () => void;
   pending?: boolean;
   align?: 'above' | 'below';
+  side?: 'left' | 'center' | 'right';
   onClose: () => void;
 };
 
@@ -26,6 +27,7 @@ export default function PlayerMenu({
   onVoteKick,
   pending,
   align = 'below',
+  side = 'center',
   onClose,
 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
@@ -48,7 +50,7 @@ export default function PlayerMenu({
   return (
     <motion.div
       ref={ref}
-      className={'player-menu is-' + align}
+      className={'player-menu is-' + align + ' side-' + side}
       role="menu"
       aria-label={'Ações para ' + player.name}
       initial={{ opacity: 0, scale: 0.94, y: align === 'above' ? 6 : -6 }}

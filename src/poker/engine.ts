@@ -10,7 +10,8 @@ import type {
   PotAward,
   SeatRef,
 } from './game-types.ts';
-import { describeHand } from './hands.ts';
+import { bestHand, describeHand, score } from './hands.ts';
+export { bestHand, score };
 import { advanceBlindsIfDue, blindsForLevel } from './blinds.ts';
 import { randomInt } from 'node:crypto';
 import { PRESENCE_TIMEOUT_MS, publicPlayerUid } from './seat.ts';
@@ -29,77 +30,6 @@ export function deck() {
     [d[i], d[j]] = [d[j], d[i]];
   }
   return d;
-}
-const rank = (c: number) => (c % 13) + 2;
-function five(cs: number[]) {
-  const r = cs.map(rank).sort((a, b) => b - a),
-    groups = [...new Set(r)]
-      .map((v) => [r.filter((x) => x === v).length, v])
-      .sort((a, b) => b[0] - a[0] || b[1] - a[1]);
-  const flush = cs.every((c) => Math.floor(c / 13) === Math.floor(cs[0] / 13));
-  const straight =
-    new Set(r).size === 5 ? (r[0] - r[4] === 4 ? r[0] : r.join(',') === '14,5,4,3,2' ? 5 : 0) : 0;
-  let a =
-    flush && straight
-      ? [8, straight]
-      : groups[0][0] === 4
-        ? [7, ...groups.map((g) => g[1])]
-        : groups[0][0] === 3 && groups[1][0] === 2
-          ? [6, ...groups.map((g) => g[1])]
-          : flush
-            ? [5, ...r]
-            : straight
-              ? [4, straight]
-              : groups[0][0] === 3
-                ? [3, ...groups.map((g) => g[1])]
-                : groups[0][0] === 2 && groups[1][0] === 2
-                  ? [2, ...groups.map((g) => g[1])]
-                  : groups[0][0] === 2
-                    ? [1, ...groups.map((g) => g[1])]
-                    : [0, ...r];
-  return Array.from({ length: 6 }, (_, i) => a[i] || 0).reduce((s, v) => s * 15 + v, 0);
-}
-const CORE_COUNTS = [1, 2, 4, 3, 5, 5, 5, 4, 5];
-function orderHand(cards: number[], category: number) {
-  const byVal = [...cards].sort((a, b) => rank(b) - rank(a) || a - b);
-  if (category === 8 || category === 4) {
-    const wheel = byVal.map(rank).join(',') === '14,5,4,3,2';
-    return wheel ? [byVal[0], ...byVal.slice(1).reverse()] : byVal.reverse();
-  }
-  if (category === 5) return byVal;
-  const freq = new Map<number, number>();
-  for (const c of byVal) freq.set(rank(c), (freq.get(rank(c)) || 0) + 1);
-  return byVal.sort(
-    (a, b) => freq.get(rank(b))! - freq.get(rank(a))! || rank(b) - rank(a) || a - b,
-  );
-}
-export function bestHand(cs: number[]): Hand | null {
-  let best = 0,
-    cards: number[] = [];
-  for (let a = 0; a < cs.length - 4; a++)
-    for (let b = a + 1; b < cs.length - 3; b++)
-      for (let c = b + 1; c < cs.length - 2; c++)
-        for (let d = c + 1; d < cs.length - 1; d++)
-          for (let e = d + 1; e < cs.length; e++) {
-            const candidate = [cs[a], cs[b], cs[c], cs[d], cs[e]],
-              value = five(candidate);
-            if (!cards.length || value > best) {
-              best = value;
-              cards = candidate;
-            }
-          }
-  if (!cards.length) return null;
-  const category = Math.floor(best / 15 ** 5),
-    royal = category === 8 && Math.floor(best / 15 ** 4) % 15 === 14;
-  return {
-    score: best,
-    cards: orderHand(cards, category),
-    rank: royal ? 1 : 10 - category,
-    coreCount: CORE_COUNTS[category],
-  };
-}
-export function score(cs: number[]) {
-  return bestHand(cs)?.score || 0;
 }
 const live = (s: GameState) => s.players.filter((p) => !p.fold && p.cards.length);
 const able = (p: Player) => !p.fold && p.cards.length && p.stack > 0;

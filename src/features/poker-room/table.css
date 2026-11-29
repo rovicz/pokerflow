@@ -423,7 +423,8 @@
   @apply flex flex-col items-center;
 }
 
-.seat:has(.blind-badge) {
+.seat:has(.blind-badge),
+.seat:has(.dealer-badge) {
   z-index: 8;
 }
 
@@ -431,7 +432,8 @@
   z-index: 7;
 }
 
-.seat.self:has(.blind-badge) {
+.seat.self:has(.blind-badge),
+.seat.self:has(.dealer-badge) {
   z-index: 9;
 }
 
@@ -567,6 +569,30 @@
   @apply inline-block w-[7px] h-[7px] rounded-[50%];
   background: var(--amber);
   box-shadow: 0 0 0 1.5px rgba(245, 158, 11, 0.28);
+}
+
+.dealer-badge {
+  position: absolute;
+  right: -10px;
+  top: -10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #ffffff 0%, #e5e7eb 100%);
+  color: #111827;
+  border: 1.5px solid #fbbf24;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+  z-index: 11;
+}
+
+.dealer-badge.with-blind {
+  left: -10px;
+  right: auto;
 }
 
 .blind-badge {
@@ -755,19 +781,19 @@
 }
 .table-wrap.compact .pc.md,
 .table-wrap.compact .board {
-  --w: 46px;
-  --h: 64px;
+  --w: 44px;
+  --h: 62px;
 }
 .table-wrap.compact .pc.sm {
-  --w: 30px;
-  --h: 42px;
+  --w: 28px;
+  --h: 40px;
 }
 .table-wrap.compact .pc.deck-sz {
   --w: 32px;
   --h: 44px;
 }
 .table-wrap.compact .board {
-  @apply gap-[5px];
+  @apply gap-[4px];
 }
 .table-wrap.compact .hand {
   bottom: calc(100% - 6px);
@@ -776,9 +802,9 @@
   bottom: calc(100% - 8px);
 }
 .table-wrap.compact .plate {
-  @apply min-w-[88px];
-  @apply max-w-[114px];
-  @apply p-[4px_7px_6px_5px];
+  @apply min-w-[84px];
+  @apply max-w-[106px];
+  @apply p-[4px_6px_6px_5px];
   @apply gap-[5px];
 }
 .table-wrap.compact .self .plate {
@@ -801,6 +827,18 @@
 }
 .table-wrap.compact .status {
   @apply text-[9px];
+}
+.table-wrap.compact .dealer-badge {
+  right: -6px;
+  top: -8px;
+  left: auto;
+  width: 19px;
+  height: 19px;
+  font-size: 9.5px;
+}
+.table-wrap.compact .dealer-badge.with-blind {
+  right: -6px;
+  left: auto;
 }
 .table-wrap.compact .blind-badge {
   left: -6px;
@@ -948,78 +986,7 @@
   font-size: 30px !important;
 }
 
-/* Botão flutuante e Popover de Reações na Arena */
-.emote-dock {
-  position: absolute;
-  right: clamp(10px, 2vw, 24px);
-  bottom: clamp(8px, 1.5vh, 16px);
-  z-index: 25;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 10px;
-}
-
-.emote-fab {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 46px;
-  height: 46px;
-  padding: 0;
-  border-radius: 99px;
-  background: linear-gradient(180deg, rgba(28, 33, 48, 0.92) 0%, rgba(16, 19, 28, 0.96) 100%);
-  border: 1px solid rgba(143, 184, 255, 0.36);
-  color: var(--bg-light);
-  box-shadow:
-    0 10px 26px rgba(0, 0, 0, 0.52),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(12px);
-}
-
-.emote-fab:hover:not(:disabled),
-.emote-fab.is-open {
-  border-color: var(--brand-400);
-  background: linear-gradient(180deg, rgba(20, 42, 88, 0.95) 0%, rgba(14, 24, 52, 0.98) 100%);
-  box-shadow:
-    0 12px 28px rgba(0, 0, 0, 0.56),
-    0 0 20px rgba(10, 100, 255, 0.32);
-}
-
-.emote-fab.is-muted {
-  opacity: 0.72;
-  border-color: rgba(246, 246, 243, 0.2);
-}
-
-.emote-kbd {
-  position: absolute;
-  right: -3px;
-  bottom: -3px;
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--brand-500);
-  color: #fff;
-  font: 700 10px / 1 var(--sans);
-  border: 1.5px solid #101115;
-}
-
-.emote-popover {
-  width: min(268px, calc(100vw - 24px));
-  padding: 12px;
-  border-radius: var(--r);
-  background: linear-gradient(180deg, rgba(26, 30, 42, 0.97) 0%, rgba(15, 17, 24, 0.98) 100%);
-  border: 1px solid rgba(143, 184, 255, 0.28);
-  box-shadow:
-    0 20px 48px rgba(0, 0, 0, 0.7),
-    0 0 28px rgba(10, 100, 255, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(16px);
-}
-
+/* Conteúdo interno do Popover de Reações (posicionamento do dock fica em game-screen.css) */
 .emote-pop-head {
   display: flex;
   align-items: center;
@@ -1088,16 +1055,6 @@
   transition: width 0.08s linear;
 }
 
-@media (max-width: 680px) {
-  .emote-fab {
-    width: 42px;
-    height: 42px;
-  }
-  .emote-kbd {
-    display: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .seat.active .plate {
     animation: none;
@@ -1159,6 +1116,17 @@
 
 .player-menu.is-above {
   bottom: calc(100% + 10px);
+}
+
+.player-menu.side-left {
+  left: 0;
+  margin-left: 0;
+}
+
+.player-menu.side-right {
+  left: auto;
+  right: 0;
+  margin-left: 0;
 }
 
 .pm-head {
@@ -1258,6 +1226,10 @@
   width: 192px;
   margin-left: -96px;
 }
+.table-wrap.compact .player-menu.side-left,
+.table-wrap.compact .player-menu.side-right {
+  margin-left: 0;
+}
 
 .seat.is-away .plate {
   opacity: 0.62;
@@ -1276,7 +1248,7 @@
     0 0 0 2px rgba(102, 161, 255, 0.85);
 }
 
-/* Aviso do próprio assento (ALL-IN, vez perdida...) ao lado da placa: embaixo ele ficava atrás do dock */
+/* Aviso do próprio assento (ALL-IN, vez perdida...) ao lado da placa no desktop; acima centralizado no mobile */
 .seat.self .bubble-w {
   top: 23px;
   left: calc(100% + 10px);
@@ -1284,4 +1256,13 @@
   transform: translateY(-50%);
   justify-content: flex-start;
   width: max-content;
+}
+
+.table-wrap.compact .seat.self .bubble-w {
+  top: auto;
+  bottom: calc(100% + 78px);
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  justify-content: center;
 }

@@ -1,5 +1,5 @@
 'use client';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import type { PublicState } from '../../poker/game-types.ts';
@@ -16,6 +16,7 @@ import {
   IconShare,
   IconCheck,
   IconExit,
+  IconHistory,
   IconTrophy,
 } from './ui';
 
@@ -47,6 +48,8 @@ type Props = {
   onInvite: () => void;
   onExit: () => void;
   onOpenAuth?: (view?: 'login' | 'register') => void;
+  onOpenHistory?: () => void;
+  historyCount?: number;
 };
 
 function fmtClock(sec: number) {
@@ -66,12 +69,40 @@ export default function Topbar({
   onInvite,
   onExit,
   onOpenAuth,
+  onOpenHistory,
+  historyCount = 0,
 }: Props) {
   const guide = useRef<HTMLDialogElement>(null);
+  const moreRef = useRef<HTMLDivElement>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
   const { enabled: authEnabled, user, profile, signOut } = useAuth();
   const inGame = !!s && s.phase !== 'waiting';
   const inLobby = !!s && s.phase === 'waiting';
   const inApp = inGame || inLobby;
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (moreRef.current && !moreRef.current.contains(e.target as Node)) setMoreOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMoreOpen(false);
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [moreOpen]);
+
+  const phaseIdx = inGame
+    ? Math.max(
+        0,
+        phases.findIndex(([pid]) => pid === s.phase),
+      )
+    : 0;
+  const currentPhaseLabel = inGame ? (phases[phaseIdx]?.[1] ?? '') : '';
 
   const blinds = s?.blinds ?? null;
   const nextBlinds =
@@ -91,7 +122,7 @@ export default function Topbar({
     <>
       {/* Topbar: unificada no modo jogo e lobby, clássica na entrada */}
       <header className={inGame ? 'game-topbar has-stagebar' : inLobby ? 'game-topbar' : ''}>
-        <div className="flex min-w-0 items-center gap-[14px]">
+        <div className="game-topbar-left">
           {inApp ? (
             <button
               type="button"
@@ -113,7 +144,15 @@ export default function Topbar({
                 <span className="meta-pill watching-pill">Assistindo</span>
               )}
               {inGame ? (
-                <span className="meta-pill accent">Mão {s.hand}</span>
+                <>
+                  <span className="meta-pill accent">
+                    <span className="meta-lbl-full">Mão </span>#{s.hand}
+                  </span>
+                  <span className="mobile-phase-pill" aria-label={`Fase: ${currentPhaseLabel}`}>
+                    <i>{phaseIdx + 1}/5</i>
+                    <span>{currentPhaseLabel}</span>
+                  </span>
+                </>
               ) : (
                 <>
                   <span className="meta-pill accent">Lobby</span>
@@ -123,7 +162,7 @@ export default function Topbar({
                 </>
               )}
               <span className={'meta-pill' + (levelSoon ? ' is-level-soon' : '')}>
-                {blinds ? `Nv.${blinds.level}` : 'Blinds'}{' '}
+                <span className="meta-lbl-full">{blinds ? `Nv.${blinds.level} ` : 'Blinds '}</span>
                 <b>
                   {s.sb}/{s.bb}
                 </b>
@@ -176,8 +215,22 @@ export default function Topbar({
 
         <div className="header-right">
           {!inApp && <span className="private">● Mesa privada</span>}
+          {inGame && onOpenHistory && (
+            <button
+              type="button"
+              className="icon-btn topbar-history-btn"
+              onClick={onOpenHistory}
+              aria-label="Abrir histórico de mãos"
+              title="Histórico de mãos (H)"
+            >
+              <IconHistory />
+              <span className="btn-txt">Histórico</span>
+              {historyCount > 0 && <span className="topbar-history-count">{historyCount}</span>}
+            </button>
+          )}
           <button
-            className="icon-btn"
+            type="button"
+            className={'icon-btn' + (inGame ? ' topbar-desktop-tool' : '')}
             onClick={onToggleMute}
             aria-pressed={muted}
             title={muted ? 'Ativar som' : 'Silenciar som'}
@@ -238,7 +291,8 @@ export default function Topbar({
             ))}
           {s && (
             <button
-              className="icon-btn"
+              type="button"
+              className={'icon-btn' + (inGame ? ' topbar-desktop-tool' : '')}
               onClick={() => guide.current?.showModal()}
               title="Guia rápido"
             >
@@ -248,7 +302,10 @@ export default function Topbar({
           )}
           {s && !s.guided && (
             <button
-              className={'icon-btn' + (copied ? ' is-copied' : '')}
+              type="button"
+              className={
+                'icon-btn' + (copied ? ' is-copied' : '') + (inGame ? ' topbar-desktop-tool' : '')
+              }
               onClick={onInvite}
               title="Copiar link de convite"
             >
@@ -256,8 +313,80 @@ export default function Topbar({
               <span className="btn-txt">{copied ? 'Copiado!' : 'Convidar'}</span>
             </button>
           )}
+          {inGame && (
+            <div ref={moreRef} className="topbar-more-wrap">
+              <button
+                type="button"
+                className="icon-btn"
+                aria-haspopup="menu"
+                aria-expanded={moreOpen}
+                aria-label="Mais opções da mesa"
+                title="Mais opções"
+                onClick={() => setMoreOpen((v) => !v)}
+              >
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <circle cx="5" cy="12" r="2" />
+                  <circle cx="12" cy="12" r="2" />
+                  <circle cx="19" cy="12" r="2" />
+                </svg>
+              </button>
+              {moreOpen && (
+                <div className="topbar-more-menu" role="menu" aria-label="Opções da mesa">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="topbar-more-item"
+                    onClick={() => {
+                      onToggleMute();
+                      setMoreOpen(false);
+                    }}
+                  >
+                    {muted ? <IconSoundOff /> : <IconSoundOn />}
+                    <span>{muted ? 'Ativar som' : 'Silenciar som'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="topbar-more-item"
+                    onClick={() => {
+                      setMoreOpen(false);
+                      guide.current?.showModal();
+                    }}
+                  >
+                    <IconGuide />
+                    <span>Guia rápido</span>
+                  </button>
+                  {!s.guided && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className={'topbar-more-item' + (copied ? ' is-copied' : '')}
+                      onClick={() => {
+                        onInvite();
+                        setMoreOpen(false);
+                      }}
+                    >
+                      {copied ? <IconCheck /> : <IconShare />}
+                      <span>{copied ? 'Link copiado!' : 'Convidar amigos'}</span>
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
           {s && (
-            <button className="icon-btn danger-ghost" onClick={onExit} title="Sair da mesa">
+            <button
+              type="button"
+              className="icon-btn danger-ghost"
+              onClick={onExit}
+              title="Sair da mesa"
+            >
               <IconExit />
               <span className="btn-txt">Sair</span>
             </button>
@@ -268,7 +397,7 @@ export default function Topbar({
       {/* Modal Guia Rápido */}
       <dialog
         ref={guide}
-        className="modal"
+        className="modal guide-modal"
         onClick={(e) => e.target === guide.current && guide.current?.close()}
       >
         <div className="between">

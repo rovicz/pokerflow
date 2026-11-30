@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import type {
   ActiveStreet,
   HandLogEntry,
@@ -151,7 +151,13 @@ function HandReplay({ hand, onBack }: { hand: HandRecord; onBack: () => void }) 
   );
 }
 
-export default function HandHistory({ s }: { s: PublicState }) {
+export default function HandHistory({
+  s,
+  toggleRef,
+}: {
+  s: PublicState;
+  toggleRef?: RefObject<(() => void) | null>;
+}) {
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<'current' | 'past'>('current');
   const [replay, setReplay] = useState<HandRecord | null>(null);
@@ -167,6 +173,27 @@ export default function HandHistory({ s }: { s: PublicState }) {
   const turnPlayer = s.turn >= 0 ? s.players[s.turn] : null;
   const hasPast = history.length > 0;
   const activeView = hasPast ? view : 'current';
+
+  function togglePanel() {
+    const dialog = panel.current;
+    if (!dialog) return;
+    if (dialog.open) {
+      dialog.close();
+      return;
+    }
+    setReplay(null);
+    setView(s.phase === 'settled' && hasPast ? 'past' : 'current');
+    dialog.showModal();
+    setOpen(true);
+  }
+
+  useEffect(() => {
+    if (!toggleRef) return;
+    toggleRef.current = togglePanel;
+    return () => {
+      toggleRef.current = null;
+    };
+  });
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -199,38 +226,27 @@ export default function HandHistory({ s }: { s: PublicState }) {
     });
   }
 
-  function togglePanel() {
-    const dialog = panel.current;
-    if (!dialog) return;
-    if (dialog.open) {
-      dialog.close();
-      return;
-    }
-    setReplay(null);
-    setView(s.phase === 'settled' && hasPast ? 'past' : 'current');
-    dialog.showModal();
-    setOpen(true);
-  }
-
   return (
     <>
-      <button
-        type="button"
-        className={'history-fab' + (open ? ' is-open' : '')}
-        aria-label="Abrir histórico de mãos"
-        aria-haspopup="dialog"
-        aria-controls={panelId}
-        aria-expanded={open}
-        title="Histórico de mãos (atalho H)"
-        onClick={togglePanel}
-      >
-        <IconHistory />
-        <span className="history-fab-label">Histórico</span>
-        {hasPast && <span className="history-fab-count">{history.length}</span>}
-        <kbd className="history-kbd" aria-hidden="true">
-          H
-        </kbd>
-      </button>
+      {!toggleRef && (
+        <button
+          type="button"
+          className={'history-fab' + (open ? ' is-open' : '')}
+          aria-label="Abrir histórico de mãos"
+          aria-haspopup="dialog"
+          aria-controls={panelId}
+          aria-expanded={open}
+          title="Histórico de mãos (atalho H)"
+          onClick={togglePanel}
+        >
+          <IconHistory />
+          <span className="history-fab-label">Histórico</span>
+          {hasPast && <span className="history-fab-count">{history.length}</span>}
+          <kbd className="history-kbd" aria-hidden="true">
+            H
+          </kbd>
+        </button>
+      )}
 
       <dialog
         id={panelId}

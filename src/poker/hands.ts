@@ -81,6 +81,114 @@ export const rankLabel = (c: number) => RANKS[c % 13];
 export const suitLabel = (c: number) => SUITS[Math.floor(c / 13)];
 export const cardLabel = (c: number) => rankLabel(c) + suitLabel(c);
 
+const cardRankVal = (c: number) => (c % 13) + 2;
+const CORE_COUNTS = [1, 2, 4, 3, 5, 5, 5, 4, 5];
+
+function evaluateFive(cs: number[]) {
+  const r = cs.map(cardRankVal).sort((a, b) => b - a),
+    groups = [...new Set(r)]
+      .map((v) => [r.filter((x) => x === v).length, v])
+      .sort((a, b) => b[0] - a[0] || b[1] - a[1]);
+  const flush = cs.every((c) => Math.floor(c / 13) === Math.floor(cs[0] / 13));
+  const straight =
+    new Set(r).size === 5 ? (r[0] - r[4] === 4 ? r[0] : r.join(',') === '14,5,4,3,2' ? 5 : 0) : 0;
+  const a =
+    flush && straight
+      ? [8, straight]
+      : groups[0][0] === 4
+        ? [7, ...groups.map((g) => g[1])]
+        : groups[0][0] === 3 && groups[1][0] === 2
+          ? [6, ...groups.map((g) => g[1])]
+          : flush
+            ? [5, ...r]
+            : straight
+              ? [4, straight]
+              : groups[0][0] === 3
+                ? [3, ...groups.map((g) => g[1])]
+                : groups[0][0] === 2 && groups[1][0] === 2
+                  ? [2, ...groups.map((g) => g[1])]
+                  : groups[0][0] === 2
+                    ? [1, ...groups.map((g) => g[1])]
+                    : [0, ...r];
+  return Array.from({ length: 6 }, (_, i) => a[i] || 0).reduce((s, v) => s * 15 + v, 0);
+}
+
+function orderHand(cards: number[], category: number) {
+  const byVal = [...cards].sort((a, b) => cardRankVal(b) - cardRankVal(a) || a - b);
+  if (category === 8 || category === 4) {
+    const wheel = byVal.map(cardRankVal).join(',') === '14,5,4,3,2';
+    return wheel ? [byVal[0], ...byVal.slice(1).reverse()] : byVal.reverse();
+  }
+  if (category === 5) return byVal;
+  const freq = new Map<number, number>();
+  for (const c of byVal) freq.set(cardRankVal(c), (freq.get(cardRankVal(c)) || 0) + 1);
+  return byVal.sort(
+    (a, b) =>
+      freq.get(cardRankVal(b))! - freq.get(cardRankVal(a))! ||
+      cardRankVal(b) - cardRankVal(a) ||
+      a - b,
+  );
+}
+
+export function bestHand(cs: number[]): Hand | null {
+  let best = 0,
+    cards: number[] = [];
+  for (let a = 0; a < cs.length - 4; a++)
+    for (let b = a + 1; b < cs.length - 3; b++)
+      for (let c = b + 1; c < cs.length - 2; c++)
+        for (let d = c + 1; d < cs.length - 1; d++)
+          for (let e = d + 1; e < cs.length; e++) {
+            const candidate = [cs[a], cs[b], cs[c], cs[d], cs[e]],
+              value = evaluateFive(candidate);
+            if (!cards.length || value > best) {
+              best = value;
+              cards = candidate;
+            }
+          }
+  if (!cards.length) return null;
+  const category = Math.floor(best / 15 ** 5),
+    royal = category === 8 && Math.floor(best / 15 ** 4) % 15 === 14;
+  return {
+    score: best,
+    cards: orderHand(cards, category),
+    rank: royal ? 1 : 10 - category,
+    coreCount: CORE_COUNTS[category],
+  };
+}
+
+export function score(cs: number[]) {
+  return bestHand(cs)?.score || 0;
+}
+
+export function describeLiveHand(
+  holeCards: number[],
+  board: number[],
+): { label: string; rank?: number; highlightCards: Set<number> } | null {
+  const hole = holeCards.filter((c) => c >= 0);
+  const community = board.filter((c) => c >= 0);
+  if (hole.length < 2) return null;
+  if (hole.length + community.length >= 5) {
+    const hand = bestHand([...hole, ...community]);
+    if (!hand) return null;
+    return {
+      label: describeHand(hand),
+      rank: hand.rank,
+      highlightCards: new Set(hand.cards.slice(0, hand.coreCount)),
+    };
+  }
+  const [hi, lo] = [...hole].sort((a, b) => cardRankVal(b) - cardRankVal(a));
+  if (hi % 13 === lo % 13) {
+    return { label: `Par de ${rankLabel(hi)}`, rank: 9, highlightCards: new Set(hole) };
+  }
+  if (Math.floor(hi / 13) === Math.floor(lo / 13)) {
+    return {
+      label: `${rankLabel(hi)}-${rankLabel(lo)} mesmo naipe`,
+      highlightCards: new Set([hi]),
+    };
+  }
+  return { label: `Carta alta ${rankLabel(hi)}`, highlightCards: new Set([hi]) };
+}
+
 export function describeHand(hand: Hand | null) {
   if (!hand?.cards?.length) return '';
   const r = (i: number) => rankLabel(hand.cards[i]);

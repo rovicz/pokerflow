@@ -311,6 +311,7 @@ function Seat({
   s,
   self,
   active,
+  isDealer,
   blind,
   left,
   win,
@@ -339,6 +340,7 @@ function Seat({
   s: PublicState;
   self: boolean;
   active: boolean;
+  isDealer: boolean;
   blind: 'SB' | 'BB' | null;
   left: number;
   win: boolean;
@@ -497,6 +499,17 @@ function Seat({
             )}
           </small>
         </div>
+        {isDealer && (
+          <motion.span
+            layoutId="dealer-badge"
+            className={'dealer-badge' + (blind ? ' with-blind' : '')}
+            title="Botão (Dealer)"
+            aria-label="Botão Dealer"
+            transition={{ type: 'tween', duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          >
+            D
+          </motion.span>
+        )}
         {blind && (
           <motion.span
             layoutId={blind === 'SB' ? 'sb-badge' : 'bb-badge'}
@@ -552,6 +565,7 @@ function Seat({
             onVoteKick={onVoteKick}
             pending={pending}
             align={pos.y > 58 ? 'above' : 'below'}
+            side={pos.x < 32 ? 'left' : pos.x > 68 ? 'right' : 'center'}
             onClose={onCloseMenu}
           />
         )}
@@ -780,30 +794,32 @@ export default function Table({
     0,
     s.players.findIndex((q) => q.self),
   );
-  const compact = area.w < 640;
+  const compact = area.w < 640 || (area.w < 820 && area.w / Math.max(1, area.h) < 0.92);
 
-  // Canvas virtual: desktop horizontal (inalterado) vs mobile portrait dedicado.
+  // Canvas virtual: desktop horizontal vs mobile/tablet portrait dedicado sem colisões.
   const baseH = 560;
   const dim = compact
-    ? { w: 390, h: Math.round(Math.min(780, Math.max(560, (area.h / Math.max(1, area.w)) * 390))) }
+    ? { w: 416, h: Math.round(Math.min(780, Math.max(580, (area.h / Math.max(1, area.w)) * 416))) }
     : {
         w: Math.min(1440, Math.max(780, (area.w / Math.max(1, area.h)) * baseH)),
         h: baseH,
       };
   const scale = Math.min(area.w / dim.w, area.h / dim.h);
-  const rx = compact ? 0.365 : Math.min(0.42, 0.48 - 84 / dim.w);
-  const local = { x: 50, y: compact ? 94 : 90.5 };
+  const rx = compact ? 0.345 : Math.min(0.42, 0.48 - 84 / dim.w);
+  const local = { x: 50, y: compact ? 93.5 : 90.5 };
   const seatAt = (width: number, y: number): Point => ({ x: 50 - width * rx * 100, y });
-  const upper = compact ? seatAt(0.91, 27) : seatAt(0.43, 16);
-  const middle = compact ? seatAt(0.99, 70.5) : seatAt(1, 57);
-  const lower = compact ? seatAt(0.87, 86) : seatAt(0.64, 81);
+  const upper = compact ? seatAt(0.88, 23) : seatAt(0.44, 16);
+  const middle = compact ? seatAt(0.98, 63.5) : seatAt(1, 57);
+  const lower = compact ? seatAt(0.9, 80.5) : seatAt(0.65, 81.5);
 
-  // Reserve os dois lugares ao lado do dealer como um par. Quando houver um
-  // adversário a mais, use um lugar intermediário sem deslocar o par de cima.
+  // Reserve os dois lugares ao lado do dealer como um par. Em 8 jogadores, espaça
+  // verticalmente a lateral esquerda fora da faixa do board (y = 49%) para zero sobreposição.
   const pairs = N >= 7 ? [lower, middle, upper] : N >= 5 ? [lower, upper] : [upper];
   const leftSeats =
     N === 8
-      ? [lower, middle, compact ? seatAt(0.99, 43) : seatAt(0.93, 34), upper]
+      ? compact
+        ? [seatAt(0.9, 80.5), seatAt(0.98, 63.5), seatAt(0.98, 37.5), seatAt(0.88, 21.5)]
+        : [seatAt(0.66, 82), seatAt(0.99, 60), seatAt(0.96, 36), seatAt(0.46, 16)]
       : N === 6
         ? [lower, middle, upper]
         : N === 4
@@ -812,7 +828,7 @@ export default function Table({
   const rightSeats = [...pairs].reverse().map(({ x, y }) => ({ x: 100 - x, y }));
   const seats =
     N < 3
-      ? [local, compact ? { x: 25, y: 23 } : { x: 50 - rx * 42, y: 16 }]
+      ? [local, compact ? { x: 24, y: 23.5 } : { x: 50 - rx * 42, y: 16 }]
       : [local, ...leftSeats, ...rightSeats];
   const pos = s.players.map((_, j) => seats[(j - me + N) % N]);
 
@@ -892,7 +908,7 @@ export default function Table({
           y: Math.max(-0.6, Math.min(1, ((tgt.y / 100) * dim.h - zy) / 260)),
         };
 
-  const potPos = compact ? { x: 50, y: 37 } : POT;
+  const potPos = compact ? { x: 50, y: 34.5 } : POT;
   const toPot = (b: Point) => (settled && wi >= 0 ? vec(b, pos[wi]) : vec(b, potPos));
   const displayPot = settled ? winners.reduce((a, w) => a + w.amount, 0) : pot;
   const tblPath = (x0: number, x1: number, y0: number, y1: number, nw = G.nw) =>
@@ -1008,7 +1024,7 @@ export default function Table({
         </div>
 
         {/* Cartas comunitárias (Board) com baralho ancorado à esquerda no desktop */}
-        <div className="spot board" style={at(50, compact ? 53 : 50)}>
+        <div className="spot board" style={at(50, compact ? 49 : 50)}>
           {!compact && (
             <div className="deck-anchor">
               <motion.div
@@ -1088,13 +1104,25 @@ export default function Table({
 
         {/* Apostas na mesa por jogador */}
         {s.players.map((q, j) => {
-          const rel = (j - me + N) % N;
           const isTopSeat = j !== me && pos[j].y < 32;
-          const f = isTopSeat ? 0.25 : compact ? 0.36 : 0.3;
-          const b =
-            j === me
-              ? { x: compact ? 50 : 63, y: compact ? 72 : 74 } // mobile: acima das suas cartas, nunca atrás delas
-              : { x: pos[j].x + (50 - pos[j].x) * f, y: pos[j].y + (50 - pos[j].y) * f };
+          const f = isTopSeat ? 0.25 : 0.3;
+          let b: Point;
+          if (j === me) {
+            b = { x: compact ? 50 : 62, y: compact ? 71.5 : 74 };
+          } else if (compact) {
+            if (isTopSeat) {
+              b = { x: pos[j].x + (50 - pos[j].x) * 0.28, y: pos[j].y + 11 };
+            } else if (pos[j].y >= 72) {
+              b = { x: pos[j].x + (50 - pos[j].x) * 0.34, y: pos[j].y - 9.5 };
+            } else {
+              b = {
+                x: pos[j].x < 50 ? 29 : 71,
+                y: pos[j].y < 51 ? 39 : 64,
+              };
+            }
+          } else {
+            b = { x: pos[j].x + (50 - pos[j].x) * f, y: pos[j].y + (50 - pos[j].y) * f };
+          }
           return (
             <div key={'b' + j} className="spot bet" style={at(b.x, b.y)}>
               <ChipStack amount={q.bet} from={vec(b, pos[j])} to={toPot(b)} />
@@ -1140,6 +1168,7 @@ export default function Table({
               s={s}
               self={q.self}
               active={j === s.turn}
+              isDealer={j === s.dealer && s.players.length >= 2}
               blind={j === sbSeat ? 'SB' : j === bbSeat ? 'BB' : null}
               left={j === s.turn ? Math.min(100, (left / s.seconds) * 100) : 0}
               win={settled && winners.some((w) => matchesSeat(w, q))}

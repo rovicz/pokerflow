@@ -1,7 +1,14 @@
-﻿import { test } from '@jest/globals';
+import { test } from '@jest/globals';
 import assert from 'node:assert/strict';
 import { bestHand } from '../src/poker/engine.ts';
-import { analyzeShowdown, describeHand, explainVictory, rankLabel } from '../src/poker/hands.ts';
+import {
+  analyzeShowdown,
+  bestHand as bestHandFromHands,
+  describeHand,
+  describeLiveHand,
+  explainVictory,
+  rankLabel,
+} from '../src/poker/hands.ts';
 
 test('classifica a melhor combinação de cinco cartas', () => {
   assert.equal(bestHand([8, 9, 10, 11, 12, 13, 14])?.rank, 1);
@@ -79,4 +86,21 @@ test('explica vitória por categoria, desempate com carta decisiva e empate', ()
     ),
     'Empate com Full House — pote dividido',
   );
+});
+
+test('descreve a mão atual em tempo real no pré-flop e pós-flop', () => {
+  assert.equal(bestHandFromHands([8, 9, 10, 11, 12])?.rank, 1);
+
+  // Pré-flop: par na mão, mesmo naipe e carta alta
+  assert.equal(describeLiveHand([12, 25], [])?.label, 'Par de A');
+  assert.equal(describeLiveHand([12, 11], [])?.label, 'A-K mesmo naipe');
+  assert.equal(describeLiveHand([12, 24], [])?.label, 'Carta alta A');
+  assert.equal(describeLiveHand([-1, -1], [0, 1, 2]), null);
+
+  // Pós-flop: 2 cartas + 3 do flop formando trinca
+  const liveTrips = describeLiveHand([12, 25], [38, 0, 5]);
+  assert.ok(liveTrips);
+  assert.equal(liveTrips.label, 'Trinca de A');
+  assert.equal(liveTrips.rank, 7);
+  assert.equal(liveTrips.highlightCards.size, 3);
 });

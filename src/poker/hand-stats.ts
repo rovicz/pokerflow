@@ -36,6 +36,7 @@ export function computeHandStatDeltas(
   const championId = matchEnded ? remainingWithChips[0].id : null;
 
   const deltas: StatDelta[] = [];
+  const lastHand = s.history?.at(-1);
   for (const p of s.players) {
     if (p.bot || !p.userId) continue;
     const award =
@@ -56,6 +57,7 @@ export function computeHandStatDeltas(
       matchesWon,
       biggestPot: award?.biggestPot ?? 0,
       chipsWon,
+      ...(lastHand?.hand === s.hand ? { settledAt: lastHand.at } : {}),
     });
   }
 

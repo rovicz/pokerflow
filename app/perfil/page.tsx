@@ -8,7 +8,7 @@ import { DELETE_CONFIRM_WORD } from '../../src/auth/validation.ts';
 import AuthModal from '../../src/features/auth/auth-modal';
 import Avatar from '../../src/features/poker-room/avatar';
 import BrandLogo from '../../src/features/poker-room/brand-logo';
-import { fmt } from '../../src/features/poker-room/table';
+import PlayerProgress from '../../src/features/profile/player-progress';
 
 const mkSeeds = () => Array.from({ length: 8 }, () => Math.random().toString(36).slice(2, 8));
 
@@ -18,7 +18,7 @@ function isAvatarStyle(v: string | undefined): v is AvatarStyle {
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { loading, enabled, user, profile, stats, refresh, signOut } = useAuth();
+  const { loading, enabled, user, profile, stats, weeklyStats, refresh, signOut } = useAuth();
   const authDialog = useRef<HTMLDialogElement>(null);
   const [authView, setAuthView] = useState<'login' | 'register'>('login');
 
@@ -43,6 +43,10 @@ export default function ProfilePage() {
   const [deleteInput, setDeleteInput] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [deleteErr, setDeleteErr] = useState('');
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
 
   useEffect(() => {
     if (!profile) return;
@@ -231,7 +235,6 @@ export default function ProfilePage() {
           </section>
         ) : (
           <div className="profile-layout">
-            {/* Hero Banner: Identidade + 4 KPIs horizontais + atalho direto para o Ranking */}
             <section className="panel profile-banner">
               <div className="pb-identity">
                 <div className="pb-avatar-ring">
@@ -261,30 +264,9 @@ export default function ProfilePage() {
                   </div>
                 </div>
               </div>
-
-              <div className="pb-kpis">
-                <div className="pb-kpi">
-                  <small>Mãos jogadas</small>
-                  <b>{fmt(stats?.hands_played ?? 0)}</b>
-                </div>
-                <div className="pb-kpi">
-                  <small>Mãos vencidas</small>
-                  <b>{fmt(stats?.hands_won ?? 0)}</b>
-                </div>
-                <div className="pb-kpi">
-                  <small>Partidas vencidas</small>
-                  <b>{fmt(stats?.matches_won ?? 0)}</b>
-                </div>
-                <div className="pb-kpi">
-                  <small>Maior pote</small>
-                  <b>{fmt(stats?.biggest_pot ?? 0)}</b>
-                </div>
-                <Link href="/ranking" className="pb-ranking-cta">
-                  <span>Ver Ranking</span>
-                  <span aria-hidden="true">→</span>
-                </Link>
-              </div>
             </section>
+
+            <PlayerProgress stats={stats} weeklyStats={weeklyStats} />
 
             {/* Grid principal balanceado em 2 colunas (sem buracos vazios) */}
             <div className="profile-columns">

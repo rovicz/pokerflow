@@ -49,6 +49,7 @@ export type StatDelta = {
   matchesWon: number;
   biggestPot: number;
   chipsWon: number;
+  settledAt?: number;
 };
 
 export type LeaderboardRow = {

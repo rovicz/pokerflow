@@ -1,7 +1,16 @@
 'use client';
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { createBrowserSupabase, isAuthConfigured } from '../../lib/supabase/browser.ts';
 import type { UserProfile, UserStats } from '../../auth/validation.ts';
+import type { WeeklyStat } from '../profile/weekly-stats.ts';
 
 export type AuthUser = { id: string; email?: string };
 
@@ -11,6 +20,7 @@ type AuthContextValue = {
   user: AuthUser | null;
   profile: UserProfile | null;
   stats: UserStats | null;
+  weeklyStats: WeeklyStat[] | null;
   refresh: () => Promise<void>;
   signIn: (
     email: string,
@@ -25,6 +35,7 @@ const AuthContext = createContext<AuthContextValue>({
   user: null,
   profile: null,
   stats: null,
+  weeklyStats: null,
   refresh: async () => {},
   signIn: async () => ({ ok: false, error: 'Autenticação indisponível.' }),
   signOut: async () => {},
@@ -36,27 +47,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [stats, setStats] = useState<UserStats | null>(null);
+  const [weeklyStats, setWeeklyStats] = useState<WeeklyStat[] | null>(null);
+  const requestId = useRef(0);
 
   const refresh = useCallback(async () => {
     if (!enabled) {
       setLoading(false);
       return;
     }
+    const id = ++requestId.current;
     try {
       const res = await fetch('/api/profile', { cache: 'no-store' });
-      if (!res.ok) return;
+      if (!res.ok) throw Error('Perfil indisponível');
       const data = (await res.json()) as {
         user: AuthUser | null;
         profile: UserProfile | null;
         stats: UserStats | null;
+        weeklyStats: WeeklyStat[] | null;
       };
+      if (id !== requestId.current) return;
       setUser(data.user);
       setProfile(data.profile);
       setStats(data.stats);
+      setWeeklyStats(data.weeklyStats ?? null);
     } catch {
-      // Ignora falha de rede silenciosamente
+      if (id === requestId.current) setWeeklyStats(null);
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
   }, [enabled]);
 
@@ -99,14 +116,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     const supabase = createBrowserSupabase();
     if (supabase) await supabase.auth.signOut();
+    requestId.current++;
+    setLoading(false);
     setUser(null);
     setProfile(null);
     setStats(null);
+    setWeeklyStats(null);
   }, []);
 
   return (
     <AuthContext.Provider
-      value={{ enabled, loading, user, profile, stats, refresh, signIn, signOut }}
+      value={{ enabled, loading, user, profile, stats, weeklyStats, refresh, signIn, signOut }}
     >
       {children}
     </AuthContext.Provider>

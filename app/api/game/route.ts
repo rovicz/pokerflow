@@ -3,7 +3,7 @@ import type { GameState, Player, PublicState, Room } from '../../../src/poker/ga
 import { openRoomStore, RoomStoreUnavailable } from '../../../src/server/room-store.ts';
 import { notifyRoom, roomChannel } from '../../../src/server/room-notify.ts';
 import { allow } from '../../../src/server/rate-limit.ts';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import {
   start,
   act,
@@ -24,10 +24,12 @@ import { createBlindSchedule } from '../../../src/poker/blinds.ts';
 import { computeHandStatDeltas } from '../../../src/poker/hand-stats.ts';
 import { persistHandStats } from '../../../src/server/stats-recorder.ts';
 import { createServerSupabase } from '../../../src/lib/supabase/server.ts';
+import { getLeagueAccess, leagueIdPattern } from '../../../src/server/private-leagues.ts';
 export const runtime = 'nodejs';
 
-async function readAuthProfile(): Promise<{
+async function readAuthProfile(loadProfile = true): Promise<{
   userId?: string;
+  displayName?: string;
   avatar?: { style: string; seed: string };
 }> {
   try {
@@ -36,13 +38,15 @@ async function readAuthProfile(): Promise<{
     const { data } = await sb.auth.getUser();
     const userId = data.user?.id;
     if (!userId) return {};
+    if (!loadProfile) return { userId };
     const { data: prof } = await sb
       .from('profiles')
-      .select('avatar_style, avatar_seed')
+      .select('avatar_style, avatar_seed, display_name')
       .eq('id', userId)
       .single();
     return {
       userId,
+      displayName: prof?.display_name,
       ...(prof?.avatar_style
         ? { avatar: { style: prof.avatar_style, seed: prof.avatar_seed || '' } }
         : {}),
@@ -101,6 +105,7 @@ async function changeAttendance(
   token: string,
   op: 'ready' | 'leave',
   active: boolean,
+  officialUserId?: string,
 ): Promise<Response> {
   let cur = data;
   const code = data.code;
@@ -111,6 +116,8 @@ async function changeAttendance(
     const s = cur.state;
     const member = sessionSeat(s, token);
     const watcher = s.spectators?.find((p) => p.id === token);
+    if (officialUserId && (member ?? watcher)?.userId !== officialUserId)
+      return reply({ error: 'Esta sessão não pertence à sua conta.' }, 403);
     if (op === 'ready') {
       if (!member) return reply({ error: 'Entre na mesa para confirmar presença.' }, 403);
       if (s.phase !== 'waiting') return reply({ error: 'A partida já começou.' }, 400);
@@ -167,9 +174,14 @@ export async function POST(req: Request) {
           { error: 'Você criou muitas mesas em pouco tempo. Tente novamente mais tarde.' },
           429,
         );
+      const leagueId = b.leagueId;
+      if (
+        leagueId !== undefined &&
+        (typeof leagueId !== 'string' || !leagueIdPattern.test(leagueId))
+      )
+        return reply({ error: 'Liga inválida.' }, 400);
       const guided = b.guided === true;
-      if (!name && !guided) throw Error('Informe seu nome');
-      const playerName = name || 'Você';
+      if (!name && !guided && !leagueId) throw Error('Informe seu nome');
       code = randomBytes(6).toString('hex').toUpperCase();
       const stack = guided ? 1000 : Number(b.stack || 2000),
         bb = guided ? 20 : Number(b.bb || 20),
@@ -195,6 +207,16 @@ export async function POST(req: Request) {
       const blinds =
         blindsMode === 'fixed' ? null : createBlindSchedule(blindsMode, blindsEvery, bb);
       const auth = await readAuthProfile();
+      if (leagueId) {
+        if (!auth.userId)
+          return reply({ error: 'Entre na sua conta para criar a mesa oficial.' }, 401);
+        const league = await getLeagueAccess(leagueId, auth.userId);
+        if (league?.owner_id !== auth.userId)
+          return reply({ error: 'Somente o dono da liga pode criar uma mesa oficial.' }, 403);
+        if (guided || bots > 0)
+          return reply({ error: 'Mesas oficiais aceitam somente membros da liga.' }, 400);
+      }
+      const playerName = leagueId ? auth.displayName || 'Jogador' : name || 'Você';
       const players: Player[] = [
         {
           id: token,
@@ -213,6 +235,7 @@ export async function POST(req: Request) {
       }
       const s: GameState = {
         host: token,
+        ...(leagueId ? { league: { id: leagueId, encounterId: randomUUID() } } : {}),
         ...(guided ? { guided: true } : {}),
         players,
         initial: stack,
@@ -236,10 +259,19 @@ export async function POST(req: Request) {
     if (!/^[A-F0-9]{12}$/.test(code)) throw Error('Código inválido');
     let data = await store.read(code);
     if (!data) return reply({ error: 'Sala não encontrada' }, 404);
+    const officialAuth = data.state.league ? await readAuthProfile(b.op === 'join') : null;
+    if (data.state.league) {
+      if (!officialAuth?.userId)
+        return reply({ error: 'Entre na sua conta para acessar a mesa oficial.' }, 401);
+      if (!(await getLeagueAccess(data.state.league.id, officialAuth.userId)))
+        return reply({ error: 'Esta mesa está disponível apenas para membros da liga.' }, 403);
+    }
     data = await settleDue(store, code, data);
     const s: GameState = data.state;
     const member = sessionSeat(s, token);
     const watcher = s.spectators?.find((p) => p.id === token);
+    if (officialAuth && (member || watcher) && (member ?? watcher)?.userId !== officialAuth.userId)
+      return reply({ error: 'Esta sessão não pertence à sua conta.' }, 403);
     const id = member?.id ?? token;
     if (s.removed?.includes(id) || s.removed?.includes(token)) {
       const banned = !!s.banned?.includes(id) || !!s.banned?.includes(token);
@@ -256,7 +288,7 @@ export async function POST(req: Request) {
     }
 
     if (b.op === 'recover') {
-      const { userId } = await readAuthProfile();
+      const { userId } = officialAuth ?? (await readAuthProfile());
       if (!userId) return reply({ error: 'Entre na sua conta para recuperar o assento.' }, 401);
       const seat = s.players.find((p) => p.userId === userId && !p.left && !p.kicked);
       if (!seat) return reply({ error: 'Sua conta não tem um assento nesta mesa.' }, 403);
@@ -283,23 +315,31 @@ export async function POST(req: Request) {
     }
     if (s.guided && !member) return reply({ error: 'Esta mesa é um treino individual.' }, 403);
     if (b.op === 'ready' || b.op === 'leave')
-      return await changeAttendance(store, data, token, b.op, b.active === true);
+      return await changeAttendance(
+        store,
+        data,
+        token,
+        b.op,
+        b.active === true,
+        officialAuth?.userId,
+      );
 
     if (b.op === 'join' && !member && !watcher) {
-      if (!name) throw Error('Informe seu nome');
-      const auth = await readAuthProfile();
+      if (!name && !officialAuth) throw Error('Informe seu nome');
+      const auth = officialAuth ?? (await readAuthProfile());
+      const playerName = officialAuth ? auth.displayName || 'Jogador' : name;
       if (auth.userId && s.players.some((p) => p.userId === auth.userId && !p.left && !p.kicked)) {
         return reply(
           { error: 'Sua conta já tem um lugar nesta mesa. Use Recuperar meu assento.' },
           409,
         );
       }
-      const avatar = cleanAvatar(b.avatar ?? auth.avatar, name);
+      const avatar = cleanAvatar(b.avatar ?? auth.avatar, playerName);
       if (s.phase === 'waiting' && s.players.length < 8 && !s.players.some((p) => p.id === id)) {
         s.players.push({
           id,
           ...(auth.userId ? { userId: auth.userId } : {}),
-          name,
+          name: playerName,
           stack: s.initial,
           cards: [],
           bet: 0,
@@ -310,7 +350,12 @@ export async function POST(req: Request) {
       } else {
         // Sala cheia ou partida em andamento: entra como espectador.
         if ((s.spectators?.length ?? 0) >= MAX_SPECTATORS) throw Error('A sala está lotada.');
-        (s.spectators ??= []).push({ id, name, avatar });
+        (s.spectators ??= []).push({
+          id,
+          name: playerName,
+          avatar,
+          ...(officialAuth?.userId ? { userId: officialAuth.userId } : {}),
+        });
       }
     } else {
       if (!member && !watcher) return reply({ error: 'Entre na sala' }, 403);
@@ -329,7 +374,7 @@ export async function POST(req: Request) {
           if (s.phase !== 'waiting' || s.players.length >= 8 || s.players.some((p) => p.id === id))
             throw Error('Não há lugar livre agora.');
           s.spectators = s.spectators!.filter((p) => p.id !== id);
-          const auth = await readAuthProfile();
+          const auth = officialAuth ?? (await readAuthProfile());
           if (
             auth.userId &&
             s.players.some((p) => p.userId === auth.userId && !p.left && !p.kicked)
@@ -418,8 +463,11 @@ export async function POST(req: Request) {
           if (s.host !== id) throw Error('Somente anfitrião');
           if (s.phase !== 'waiting') throw Error('A próxima mão começa automaticamente');
           start(s);
+          if (s.league)
+            s.league.participants = s.players.filter((p) => p.cards.length > 0).map((p) => p.name);
         } else if (b.op === 'interval') betweenHands(s, id, b.type);
         else if (b.op === 'add_bot') {
+          if (s.league) throw Error('Mesas oficiais aceitam somente jogadores da liga.');
           if (s.host !== id || s.phase !== 'waiting')
             throw Error('Somente o anfitrião pode adicionar bots antes da partida');
           if (s.players.length >= 8) throw Error('A mesa já está cheia (8 jogadores)');
@@ -448,6 +496,7 @@ export async function POST(req: Request) {
         } else if (b.op === 'show_cards') {
           showCards(s, id, b.indices);
         } else if (b.op === 'rematch') {
+          if (s.league) throw Error('Abra uma nova mesa no painel da liga.');
           rematch(s, id, b.mode);
         } else if (b.op === 'sit_out') {
           setSitOut(s, id, !!b.active);
@@ -493,6 +542,7 @@ function project(s: GameState, id: string): PublicState {
   const v = view(s, isPlayer ? id : '');
   return {
     ...v,
+    ...(s.league ? { leagueId: s.league.id } : {}),
     host: isPlayer && s.host === id,
     role: isPlayer ? 'player' : 'spectator',
     players: v.players.map((p) => {

@@ -144,6 +144,15 @@ export default function Topbar({
 
           {inApp && (
             <div className="game-meta">
+              {s.leagueId && (
+                <Link
+                  className="meta-pill"
+                  href={'/ligas?id=' + s.leagueId}
+                  aria-label="Ver liga desta mesa"
+                >
+                  Liga
+                </Link>
+              )}
               {s.role === 'spectator' && (
                 <span className="meta-pill watching-pill">Assistindo</span>
               )}

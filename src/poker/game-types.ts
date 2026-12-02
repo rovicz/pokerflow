@@ -104,8 +104,15 @@ export type HandRecord = {
   showdown?: HandShowdownEntry[];
   shown?: { name: string; cards: number[] };
 };
-export type Spectator = { id: string; name: string; avatar?: AvatarInfo; wantsToPlay?: boolean };
+export type Spectator = {
+  id: string;
+  name: string;
+  avatar?: AvatarInfo;
+  wantsToPlay?: boolean;
+  userId?: string;
+};
 export type GameState = {
+  league?: { id: string; encounterId: string; participants?: string[] };
   host: string;
   initial: number;
   phase: Phase;
@@ -168,6 +175,7 @@ export type PublicSpectator = {
 };
 export type PublicState = Omit<
   GameState,
+  | 'league'
   | 'host'
   | 'deck'
   | 'players'
@@ -179,6 +187,7 @@ export type PublicState = Omit<
   | 'statsRecordedHand'
   | 'statsRecordedMatch'
 > & {
+  leagueId?: string;
   host: boolean;
   role: 'player' | 'spectator';
   players: PublicPlayer[];

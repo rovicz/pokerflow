@@ -576,6 +576,7 @@ export function act(s: GameState, id: string, type: unknown, amount?: unknown) {
 }
 export function view(s: GameState, id: string) {
   const {
+    league,
     deck,
     removed,
     banned,

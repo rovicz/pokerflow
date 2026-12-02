@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type {
@@ -962,6 +963,10 @@ export default function GameScreen({
                       <span className="end-note">
                         Aguardando jogadores ausentes voltarem para iniciar a próxima mão…
                       </span>
+                    ) : !hasNext && s.leagueId ? (
+                      <Link className="outline sm-btn" href={'/ligas?id=' + s.leagueId}>
+                        Ver placar da liga
+                      </Link>
                     ) : !hasNext ? (
                       <>
                         <span className="end-note">

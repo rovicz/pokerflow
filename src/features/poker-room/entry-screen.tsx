@@ -298,6 +298,7 @@ export default function EntryScreen({
                   para salvar seu perfil.
                 </p>
               )}
+              <Link href="/ligas">Ligas privadas</Link>
               <label>
                 Seu apelido
                 <input

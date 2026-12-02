@@ -375,7 +375,7 @@ export default function LobbyScreen({
                     ) : null}
                   </div>
                 )}
-                {s.host && !q && s.players.length < 8 && (
+                {s.host && !s.leagueId && !q && s.players.length < 8 && (
                   <button
                     type="button"
                     className="outline add-bot-btn"
@@ -406,10 +406,12 @@ export default function LobbyScreen({
                 <b>
                   {vacantCount === 1 ? '1 lugar disponível' : `${vacantCount} lugares disponíveis`}
                 </b>
-                <small>Convide amigos ou preencha com bots</small>
+                <small>
+                  {s.leagueId ? 'Convide membros da liga' : 'Convide amigos ou preencha com bots'}
+                </small>
               </div>
             </div>
-            {s.host && (
+            {s.host && !s.leagueId && (
               <button
                 type="button"
                 className="outline add-bot-btn"

@@ -1,4 +1,5 @@
 import type { RefObject } from 'react';
+import Link from 'next/link';
 import { motion, useReducedMotion } from 'motion/react';
 import type { PublicPlayer } from '../../poker/game-types.ts';
 import Avatar from './avatar';
@@ -25,6 +26,7 @@ export default function ChampionDialog({
   isHost = false,
   pending = false,
   canStartImmediately = false,
+  leagueId,
   onRematch,
 }: {
   celebration: RefObject<HTMLDialogElement | null>;
@@ -33,6 +35,7 @@ export default function ChampionDialog({
   isHost?: boolean;
   pending?: boolean;
   canStartImmediately?: boolean;
+  leagueId?: string;
   onRematch?: (mode: 'start' | 'lobby') => void;
 }) {
   const reducedMotion = useReducedMotion();
@@ -172,7 +175,13 @@ export default function ChampionDialog({
             </div>
           ) : (
             <div className="cel-actions">
-              <small className="cel-wait">Aguardando o anfitrião iniciar a revanche…</small>
+              {leagueId ? (
+                <Link className="outline cel-sub-btn" href={'/ligas?id=' + leagueId}>
+                  Ver placar da liga
+                </Link>
+              ) : (
+                <small className="cel-wait">Aguardando o anfitrião iniciar a revanche…</small>
+              )}
               <motion.button
                 type="button"
                 className="primary cel-btn"

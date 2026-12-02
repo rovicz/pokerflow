@@ -46,10 +46,15 @@ function savedAction(): ActionAttempt | null {
   }
 }
 
-const newToken = () =>
-  Array.from(crypto.getRandomValues(new Uint8Array(32)), (x) =>
+export function getRoomToken() {
+  const saved = localStorage.getItem('pf-token');
+  if (saved) return saved;
+  const token = Array.from(crypto.getRandomValues(new Uint8Array(32)), (x) =>
     x.toString(16).padStart(2, '0'),
   ).join('');
+  localStorage.setItem('pf-token', token);
+  return token;
+}
 const errorOf = (body: unknown, fallback: string) =>
   body && typeof body === 'object' && 'error' in body && typeof body.error === 'string'
     ? body.error
@@ -80,12 +85,7 @@ export function useRoom() {
   const asked = useRef(0);
 
   useEffect(() => {
-    let t = localStorage.getItem('pf-token');
-    if (!t) {
-      t = newToken();
-      localStorage.setItem('pf-token', t);
-    }
-    token.current = t;
+    token.current = getRoomToken();
     const saved = localStorage.getItem('pf-room') ?? '';
     const invited = new URLSearchParams(location.search).get('room')?.trim().toUpperCase();
     resumeCode.current = saved && (!invited || invited === saved) ? saved : '';

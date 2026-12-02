@@ -190,7 +190,8 @@ export default function Page({
         isHost={!!s?.host}
         pending={pending}
         canStartImmediately={rematchSeats >= 2}
-        onRematch={(mode) => send('rematch', { mode })}
+        leagueId={s?.leagueId}
+        onRematch={s?.leagueId ? undefined : (mode) => send('rematch', { mode })}
       />
       <dialog
         ref={leaveDialog}

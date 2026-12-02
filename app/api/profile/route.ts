@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { createServerSupabase } from '../../../src/lib/supabase/server.ts';
 import { createAdminSupabase } from '../../../src/server/supabase-admin.ts';
 import { allow } from '../../../src/server/rate-limit.ts';
+import { recentWeekStarts } from '../../../src/features/profile/weekly-stats.ts';
 import {
   DELETE_CONFIRM_WORD,
   type UserProfile,
@@ -84,25 +85,37 @@ function makeSupabaseProfileStore(db: SupabaseClient): ProfileStore {
 
 export async function GET() {
   const supabase = await createServerSupabase();
-  if (!supabase) return reply({ user: null, profile: null, stats: null });
+  if (!supabase) return reply({ user: null, profile: null, stats: null, weeklyStats: null });
 
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return reply({ user: null, profile: null, stats: null });
+  if (!user) return reply({ user: null, profile: null, stats: null, weeklyStats: null });
 
   const db = createAdminSupabase() ?? supabase;
   const store = makeSupabaseProfileStore(db);
-  const { profile, stats } = await getOrHealProfile(store, {
-    id: user.id,
-    email: user.email,
-    user_metadata: user.user_metadata,
-  });
+  const weeks = recentWeekStarts();
+  const [{ profile, stats }, weekly] = await Promise.all([
+    getOrHealProfile(store, {
+      id: user.id,
+      email: user.email,
+      user_metadata: user.user_metadata,
+    }),
+    supabase
+      .from('player_weekly_stats')
+      .select('week_start, hands_played, hands_won')
+      .eq('user_id', user.id)
+      .lte('week_start', weeks[weeks.length - 1])
+      .order('week_start', { ascending: false })
+      .limit(8),
+  ]);
+  if (weekly.error) console.error('[api/profile] weekly stats error:', weekly.error.code);
 
   return reply({
     user: { id: user.id, email: user.email },
     profile,
     stats,
+    weeklyStats: weekly.error ? null : weekly.data,
   });
 }
 

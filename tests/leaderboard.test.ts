@@ -48,6 +48,10 @@ test('computeHandStatDeltas pontua apenas contas autenticadas, é idempotente e 
 
   const deltas = computeHandStatDeltas(s);
   assert.equal(deltas.length, 2); // Convidado sem userId não pontua
+  assert.deepEqual(
+    deltas.map((d) => d.settledAt),
+    [s.history!.at(-1)!.at, s.history!.at(-1)!.at],
+  );
   const totalWon = deltas.reduce((sum, d) => sum + d.handsWon, 0);
   const totalChips = deltas.reduce((sum, d) => sum + d.chipsWon, 0);
   assert.ok(totalWon <= 1);

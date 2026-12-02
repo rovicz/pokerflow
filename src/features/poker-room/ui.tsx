@@ -1,7 +1,7 @@
 'use client';
 import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { RANKS, SUITS } from '../../poker/hands.ts';
+import { RANKS, SUITS, spokenCardLabel } from '../../poker/hands.ts';
 import type { PublicPlayer, SeatRef } from '../../poker/game-types.ts';
 
 export function matchesSeat(seat: SeatRef, player: PublicPlayer) {
@@ -24,7 +24,9 @@ export function MiniCard({ c, tone = 'core' }: { c: number; tone?: string }) {
   return (
     <span
       className={'mini-card' + (red ? ' red' : '') + ' tone-' + tone}
-      aria-label={rank + ' de ' + suit + suffix}
+      data-suit={Math.floor(c / 13)}
+      role="img"
+      aria-label={spokenCardLabel(c) + suffix}
     >
       {rank}
       <span>{suit}</span>

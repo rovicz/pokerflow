@@ -35,7 +35,7 @@ import BrandLogo from './brand-logo';
 import NotoEmoji from './noto-emoji';
 import PlayerMenu from './player-menu';
 import { sfx } from './sound';
-import { analyzeShowdown, describeHand } from '../../poker/hands.ts';
+import { analyzeShowdown, describeHand, spokenCardLabel } from '../../poker/hands.ts';
 import type { EmoteEvent } from '../../poker/emotes.ts';
 
 export const fmt = (n?: number | null) => Number(n || 0).toLocaleString('pt-BR');
@@ -152,7 +152,7 @@ export function PlayingCard({
       role={onClick ? 'button' : 'img'}
       tabIndex={onClick ? 0 : undefined}
       title={title}
-      aria-label={up ? r + ' de ' + s : 'Carta virada'}
+      aria-label={up ? spokenCardLabel(c) : 'Carta virada'}
       onClick={onClick}
       onKeyDown={
         onClick
@@ -166,7 +166,10 @@ export function PlayingCard({
       }
     >
       <div ref={face} className="pc-in" style={{ transform: 'rotateY(180deg)' }}>
-        <div className={'pc-face' + (isRed ? ' red' : '')}>
+        <div
+          className={'pc-face' + (up && isRed ? ' red' : '')}
+          data-suit={up ? Math.floor(c / 13) : undefined}
+        >
           {up && (
             <>
               <span className="pc-corner tl">

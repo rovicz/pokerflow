@@ -1,0 +1,15 @@
+[data-four-color-cards] :is(.pc-face, .mini-card)[data-suit='0'] {
+  color: #17202a;
+}
+
+[data-four-color-cards] :is(.pc-face, .mini-card)[data-suit='1'] {
+  color: #a51e31;
+}
+
+[data-four-color-cards] :is(.pc-face, .mini-card)[data-suit='2'] {
+  color: #1347a5;
+}
+
+[data-four-color-cards] :is(.pc-face, .mini-card)[data-suit='3'] {
+  color: #116039;
+}

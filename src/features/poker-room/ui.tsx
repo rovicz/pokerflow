@@ -1,4 +1,5 @@
 'use client';
+import './mini-card.css';
 import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { RANKS, SUITS, spokenCardLabel } from '../../poker/hands.ts';

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import Link from 'next/link';
 import type { BlindMode, BotDifficulty, GameOperation } from '../../poker/game-types.ts';
 import { BOT_DIFFICULTIES, BOT_DIFFICULTY_LABELS } from '../../poker/bot-ai.ts';
 import {
@@ -283,6 +284,7 @@ export default function EntryScreen({
               )}
               <div className="eyebrow">Começar</div>
               <h2>Entre no clube</h2>
+              <Link href="/desafio">Jogar o desafio diário</Link>
               {authEnabled && !user && onOpenAuth && (
                 <p className="auth-entry-hint">
                   Jogue como convidado ou{' '}

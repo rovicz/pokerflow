@@ -1,0 +1,22 @@
+.mini-card {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 30px;
+  height: 26px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: #f6f6f3;
+  color: #18181b;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+  transition:
+    transform 0.18s ease,
+    opacity 0.18s ease;
+}
+.mini-card.red {
+  color: #e11d48;
+}

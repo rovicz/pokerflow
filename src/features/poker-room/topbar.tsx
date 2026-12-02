@@ -44,6 +44,8 @@ type Props = {
   now?: number;
   muted: boolean;
   onToggleMute: () => void;
+  fourColorCards: boolean;
+  onToggleFourColorCards: () => void;
   copied: boolean;
   onInvite: () => void;
   onExit: () => void;
@@ -65,6 +67,8 @@ export default function Topbar({
   now = 0,
   muted,
   onToggleMute,
+  fourColorCards,
+  onToggleFourColorCards,
   copied,
   onInvite,
   onExit,
@@ -349,6 +353,16 @@ export default function Topbar({
                   >
                     {muted ? <IconSoundOff /> : <IconSoundOn />}
                     <span>{muted ? 'Ativar som' : 'Silenciar som'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={fourColorCards}
+                    className="topbar-more-item"
+                    onClick={onToggleFourColorCards}
+                  >
+                    <span aria-hidden="true">{fourColorCards ? '✓' : '○'}</span>
+                    <span>Cartas em quatro cores</span>
                   </button>
                   <button
                     type="button"

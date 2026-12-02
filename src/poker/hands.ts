@@ -80,6 +80,10 @@ export const HAND_RANKINGS = [
 export const rankLabel = (c: number) => RANKS[c % 13];
 export const suitLabel = (c: number) => SUITS[Math.floor(c / 13)];
 export const cardLabel = (c: number) => rankLabel(c) + suitLabel(c);
+const suitNames = ['espadas', 'copas', 'ouros', 'paus'];
+const rankNames = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'valete', 'dama', 'rei', 'ás'];
+export const spokenCardLabel = (c: number) =>
+  rankNames[c % 13] + ' de ' + suitNames[Math.floor(c / 13)];
 
 const cardRankVal = (c: number) => (c % 13) + 2;
 const CORE_COUNTS = [1, 2, 4, 3, 5, 5, 5, 4, 5];

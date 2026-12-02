@@ -7,6 +7,7 @@ import type { PublicState } from '../../poker/game-types.ts';
 import { setMuted, unlock, playTransition, sfx } from './sound';
 import { useRoom } from './use-room';
 import { useMutedPlayers } from './use-muted-players';
+import { useFourColorCards } from './use-four-color-cards';
 import Topbar from './topbar';
 import ChampionDialog from './champion-dialog';
 import AuthModal from '../auth/auth-modal';
@@ -37,6 +38,7 @@ export default function Page({
   } = useRoom();
   const { mutedUids, toggleMute: togglePlayerMute } = useMutedPlayers(game?.code);
   const [muted, setMutedState] = useState(false);
+  const { enabled: fourColorCards, toggle: toggleFourColorCards } = useFourColorCards();
   const [emotesMuted, setEmotesMuted] = useState(false);
   const [copied, setCopied] = useState(false);
   const [authView, setAuthView] = useState<'login' | 'register'>('login');
@@ -156,13 +158,18 @@ export default function Page({
   }
 
   return (
-    <main className={inGame ? 'in-game' : inLobby ? 'in-lobby' : 'in-landing'}>
+    <main
+      className={inGame ? 'in-game' : inLobby ? 'in-lobby' : 'in-landing'}
+      data-four-color-cards={fourColorCards ? '' : undefined}
+    >
       <Topbar
         s={s ?? null}
         code={game?.code}
         now={now}
         muted={muted}
         onToggleMute={toggleMute}
+        fourColorCards={fourColorCards}
+        onToggleFourColorCards={toggleFourColorCards}
         copied={copied}
         onInvite={invite}
         onExit={handleExit}

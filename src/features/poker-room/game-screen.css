@@ -218,7 +218,7 @@ header.game-topbar {
 
 .topbar-more-wrap {
   position: relative;
-  display: none;
+  display: inline-flex;
 }
 
 .topbar-more-menu {
@@ -342,9 +342,6 @@ header.game-topbar {
 @media (max-width: 560px) {
   .topbar-desktop-tool {
     display: none;
-  }
-  .topbar-more-wrap {
-    display: inline-flex;
   }
   .game-topbar .pf-wordmark.pf-compact {
     font-size: 17px;
